@@ -43,9 +43,10 @@ export default function LessonPlayer({ id, title, cards, mode = "lesson", next, 
     if (r && r.lesson === id && r.card > 0 && r.card < steps.length) setI(r.card);
     setResumed(true);
   }, [steps, resumed, id, mode]);
-  useEffect(() => { if (steps && mode === "lesson" && i > 0) setResume(id, i); }, [i, steps, id, mode]);
+  useEffect(() => { if (steps && mode === "lesson" && resumed) setResume(id, i); }, [i, steps, resumed, id, mode]);
 
   const stats = useRef({ right: 0, total: 0, xp: 0, byConcept: {} as Record<string, { right: number; total: number }> });
+  const savedAnswers = useRef<Record<number, { answer: unknown; result: { ok: boolean; why?: string } }>>({});
   const [done, setDone] = useState(false);
 
   const extra = mode === "lesson" ? { lessonId: id, notes } : {};
@@ -54,6 +55,7 @@ export default function LessonPlayer({ id, title, cards, mode = "lesson", next, 
 
   const step = steps[i];
   const isQuestion = step.type === "question" || (step.type === "apply" && !!step.q);
+  const goBack = i > 0 ? () => { setI(i - 1); window.scrollTo({ top: 0 }); } : undefined;
   const advance = () => {
     if (i + 1 < steps.length) { setI(i + 1); window.scrollTo({ top: 0 }); return; }
     // Finished.
@@ -66,7 +68,9 @@ export default function LessonPlayer({ id, title, cards, mode = "lesson", next, 
     if (mode === "lesson") completeLesson(id, Math.round(acc * 100));
     setDone(true);
   };
-  const onAnswered = (q: Question, correct: boolean) => {
+  const onAnswered = (q: Question, correct: boolean, answer: unknown, result: { ok: boolean; why?: string }) => {
+    if (savedAnswers.current[i]) return;
+    savedAnswers.current[i] = { answer, result };
     const st = steps[i];
     if (!st.retry) {
       const s = stats.current; s.total++; if (correct) { s.right++; s.xp += 1; }
@@ -82,8 +86,8 @@ export default function LessonPlayer({ id, title, cards, mode = "lesson", next, 
     <Shell title={title} exitHref={exitHref} pct={(i / steps.length) * 100} {...extra}>
       <div key={i} className="animate-[rise_.3s_ease-out]">
         {isQuestion
-          ? <QuestionStep step={step} onAnswered={onAnswered} onContinue={advance} />
-          : <ContentStep step={step} onContinue={advance} />}
+          ? <QuestionStep step={step} saved={savedAnswers.current[i]} onAnswered={onAnswered} onBack={goBack} onContinue={advance} />
+          : <ContentStep step={step} onBack={goBack} onContinue={advance} />}
       </div>
     </Shell>
   );
@@ -133,7 +137,18 @@ function BottomBar({ children, tone }: { children: React.ReactNode; tone?: "ok" 
 const LABEL: Record<string, string> = { discover: "Temukan", explain: "Pahami", explore: "Visualisasikan", example: "Contoh soal", apply: "Terapkan", continue: "Berikutnya" };
 const LABEL_COLOR: Record<string, string> = { discover: "text-violet", explain: "text-brand", explore: "text-sky", example: "text-gold-dark", apply: "text-ok-dark", continue: "text-ok-dark" };
 
-function ContentStep({ step, onContinue }: { step: Step; onContinue: () => void }) {
+function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="btn-ghost gap-1.5 sm:min-w-32" onClick={onClick}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+      Mundur
+    </button>
+  );
+}
+
+function ContentStep({ step, onBack, onContinue }: { step: Step; onBack?: () => void; onContinue: () => void }) {
   const [shown, setShown] = useState(1);
   const ref = useRef<HTMLButtonElement>(null);
   const exampleDone = step.type !== "example" || shown >= step.steps.length;
@@ -142,7 +157,7 @@ function ContentStep({ step, onContinue }: { step: Step; onContinue: () => void 
   return (
     <div className="card p-6 sm:p-8">
       <p className={"text-[13px] font-extrabold mb-2 " + (LABEL_COLOR[step.type] ?? "text-brand")}>{LABEL[step.type]}</p>
-      {"title" in step && step.title && <h1 className="text-[28px] sm:text-[34px] leading-tight mb-5 text-ink">{step.title}</h1>}
+      {"title" in step && step.title && <h1 className="text-[28px] sm:text-[34px] leading-tight mb-5 text-ink"><RichInline text={step.title} /></h1>}
       {step.type === "example" ? (
         <div className="space-y-5">
           <div className="rounded-2xl bg-brand-soft border-2 border-brand/20 p-5 text-lg font-medium text-ink"><Rich text={step.problem} /></div>
@@ -164,25 +179,26 @@ function ContentStep({ step, onContinue }: { step: Step; onContinue: () => void 
         </div>
       )}
       <BottomBar>
-        <div className="flex justify-end">
+        <div className={"flex items-center gap-3 " + (onBack ? "justify-between" : "justify-end")}>
+          {onBack && <BackButton onClick={onBack} />}
           {exampleDone
-            ? <button ref={ref} className="btn-ok w-full sm:w-auto sm:min-w-44" onClick={onContinue}>Lanjut</button>
-            : <button ref={ref} className="btn-primary w-full sm:w-auto sm:min-w-44" onClick={() => setShown(shown + 1)}>Langkah berikutnya</button>}
+            ? <button ref={ref} className={"btn-ok sm:min-w-44 " + (onBack ? "flex-1 sm:flex-none" : "w-full sm:w-auto")} onClick={onContinue}>Lanjut</button>
+            : <button ref={ref} className={"btn-primary sm:min-w-44 " + (onBack ? "flex-1 sm:flex-none" : "w-full sm:w-auto")} onClick={() => setShown(shown + 1)}>Langkah berikutnya</button>}
         </div>
       </BottomBar>
     </div>
   );
 }
 
-function QuestionStep({ step, onAnswered, onContinue }: { step: Step; onAnswered: (q: Question, ok: boolean) => void; onContinue: () => void }) {
+function QuestionStep({ step, saved, onAnswered, onBack, onContinue }: { step: Step; saved?: { answer: unknown; result: { ok: boolean; why?: string } }; onAnswered: (q: Question, ok: boolean, answer: unknown, result: { ok: boolean; why?: string }) => void; onBack?: () => void; onContinue: () => void }) {
   const q = (step.type === "question" ? step.q : step.type === "apply" ? step.q : undefined)!;
-  const [answer, setAnswer] = useState<unknown>(null);
-  const [result, setResult] = useState<null | { ok: boolean; why?: string }>(null);
+  const [answer, setAnswer] = useState<unknown>(saved ? saved.answer : null);
+  const [result, setResult] = useState<null | { ok: boolean; why?: string }>(saved ? saved.result : null);
   const [hint, setHint] = useState(false);
   const ready = isReady(q, answer);
   const check = () => {
     if (!ready || result) return;
-    const r = grade(q, answer); setResult(r); onAnswered(q, r.ok);
+    const r = grade(q, answer); setResult(r); onAnswered(q, r.ok, answer, r);
   };
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); if (result) onContinue(); else check(); } };
@@ -193,7 +209,7 @@ function QuestionStep({ step, onAnswered, onContinue }: { step: Step; onAnswered
       {step.type === "apply" && (
         <>
           <p className="text-[13px] font-extrabold text-ok-dark mb-2">Terapkan</p>
-          <h1 className="text-[28px] sm:text-[34px] leading-tight mb-4 text-ink">{step.title}</h1>
+          <h1 className="text-[28px] sm:text-[34px] leading-tight mb-4 text-ink"><RichInline text={step.title} /></h1>
           <Rich text={step.body} className="text-[17px] text-ink/85 mb-5" />
         </>
       )}
@@ -225,10 +241,16 @@ function QuestionStep({ step, onAnswered, onContinue }: { step: Step; onAnswered
               {!result.ok && <div className="text-[15px] font-semibold text-ink mb-1">Jawaban: <RichInline text={answerText(q)} /></div>}
               <div className="text-[15px] text-ink/75"><Rich text={q.explain} /></div>
             </div>
-            <button autoFocus className={(result.ok ? "btn-ok" : "btn-bad") + " w-full sm:w-auto sm:min-w-44"} onClick={onContinue}>Lanjut</button>
+            <div className="flex items-center gap-2.5 shrink-0">
+              {onBack && <BackButton onClick={onBack} />}
+              <button autoFocus className={(result.ok ? "btn-ok" : "btn-bad") + " sm:min-w-36 " + (onBack ? "flex-1 sm:flex-none" : "w-full sm:w-auto")} onClick={onContinue}>Lanjut</button>
+            </div>
           </div>
         ) : (
-          <div className="flex justify-end"><button className="btn-ok w-full sm:w-auto sm:min-w-44" disabled={!ready} onClick={check}>Periksa jawaban</button></div>
+          <div className={"flex items-center gap-3 " + (onBack ? "justify-between" : "justify-end")}>
+            {onBack && <BackButton onClick={onBack} />}
+            <button className={"btn-ok sm:min-w-44 " + (onBack ? "flex-1 sm:flex-none" : "w-full sm:w-auto")} disabled={!ready} onClick={check}>Periksa jawaban</button>
+          </div>
         )}
       </BottomBar>
     </div>
@@ -267,16 +289,16 @@ function grade(q: Question, a: unknown): { ok: boolean; why?: string } {
       return { ok };
     }
     case "order": return { ok: (a as string[]).every((x, k) => x === q.items[k]) };
-    case "match": { const m = a as Record<string, string>; const ok = q.pairs.every(([l, r]) => m[l] === r); return { ok, why: ok ? undefined : "Some pairs don't match. The correct pairs are shown below." }; }
-    case "place": { const ok = Math.abs((a as number) - q.answer) <= (q.tolerance ?? (q.step ?? 1) / 2); return { ok, why: ok ? undefined : `You placed it at ${a}.` }; }
-    case "build": { const ok = a === q.answer; return { ok, why: ok ? undefined : `Your blocks make ${a}.` }; }
-    case "shade": { const k = (a as boolean[]).filter(Boolean).length; const ok = k === q.answer; return { ok, why: ok ? undefined : `You shaded ${k} part${k === 1 ? "" : "s"}.` }; }
+    case "match": { const m = a as Record<string, string>; const ok = q.pairs.every(([l, r]) => m[l] === r); return { ok, why: ok ? undefined : "Beberapa pasangan belum cocok. Pasangan yang benar ditampilkan di bawah." }; }
+    case "place": { const ok = Math.abs((a as number) - q.answer) <= (q.tolerance ?? (q.step ?? 1) / 2); return { ok, why: ok ? undefined : `Kamu meletakkannya di ${a}.` }; }
+    case "build": { const ok = a === q.answer; return { ok, why: ok ? undefined : `Balokmu bernilai ${a}.` }; }
+    case "shade": { const k = (a as boolean[]).filter(Boolean).length; const ok = k === q.answer; return { ok, why: ok ? undefined : `Kamu mengarsir ${k} bagian.` }; }
   }
 }
 
 function answerText(q: Question): string {
   switch (q.kind) {
-    case "mcq": return q.options.filter((o) => o.correct).map((o) => o.text).join(" or ");
+    case "mcq": return q.options.filter((o) => o.correct).map((o) => o.text).join(" atau ");
     case "numeric": return `$${q.answer}$${q.unit ? " " + q.unit : ""}`;
     case "fill": return q.template.replace(/\{([^}]+)\}/g, (_, v: string) => `**${/^\d{5,}$/.test(v) ? v.replace(/\B(?=(\d{3})+(?!\d))/g, " ") : v}**`);
     case "order": return q.items.join(", ");
@@ -326,7 +348,7 @@ function AnswerInput({ q, value, onChange, locked, onSubmit }: { q: Question; va
       return (
         <div className="flex items-center gap-3">
           {/* Phone decimal keypads often have no minus key. */}
-          <button type="button" disabled={locked} aria-label="Make negative or positive"
+          <button type="button" disabled={locked} aria-label="Ubah tanda positif atau negatif"
             onClick={() => { const v = ((value as string) ?? "").trim(); onChange(/^[-−]/.test(v) ? v.replace(/^[-−]\s*/, "") : "−" + v); }}
             className="shrink-0 h-16 w-14 rounded-2xl border-2 border-line text-2xl font-semibold text-muted hover:border-ink hover:text-ink disabled:opacity-40">±</button>
           <input autoFocus inputMode="decimal" disabled={locked} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)}
@@ -414,7 +436,7 @@ function Finish({ title, mode, stats, next, exitHref, concepts }: { title: strin
         <div>
           <p className="text-[13px] font-extrabold text-ok-dark">{mode === "lesson" ? "Pelajaran selesai" : mode === "review" ? "Ulasan selesai" : "Latihan selesai"}</p>
           <h1 className="text-[32px] leading-tight mt-1 text-ink">{acc >= 90 ? "Luar biasa!" : acc >= 60 ? "Kerja bagus!" : "Usaha yang hebat!"}</h1>
-          <p className="text-muted mt-1 font-medium">{title}</p>
+          <p className="text-muted mt-1 font-medium"><RichInline text={title} /></p>
         </div>
         <div className="grid grid-cols-3 gap-2.5">
           <Stat label="XP didapat" value={`+${stats.xp}`} bg="bg-gold-soft" border="border-gold/30" color="text-gold-dark" />
@@ -436,7 +458,7 @@ function Finish({ title, mode, stats, next, exitHref, concepts }: { title: strin
           </div>
         )}
         <div className="flex flex-col gap-3">
-          {next ? <Link href={next.href} className="btn-ok w-full">Berikutnya: {next.title}</Link> : null}
+          {next ? <Link href={next.href} className="btn-ok w-full">Berikutnya: <RichInline text={next.title} /></Link> : null}
           <Link href={exitHref} className={next ? "btn-ghost w-full" : "btn-ok w-full"}>Kembali ke jalur</Link>
         </div>
       </div>

@@ -26,7 +26,33 @@ export type Widget =
   /** A geometry diagram in its own units (y up). Arcs mark angles between the directions to a and b, seen from 'at'. */
   | { kind: "figure"; polygons?: Pt[][]; segments?: { from: Pt; to: Pt; parallel?: number }[];
       arcs?: { at: Pt; a: Pt; b: Pt; label?: string }[]; right?: { at: Pt; a: Pt; b: Pt }[]; labels?: { at: Pt; text: string }[];
-      circles?: { at: Pt; r: number }[]; dots?: Pt[] };
+      circles?: { at: Pt; r: number }[]; dots?: Pt[] }
+  /** Interactive Calculus I & II visualization laboratory with Explore, Guided, and Challenge modes. */
+  | { kind: "calc-lab"; lab: CalcLabConfig };
+
+export interface LabChallenge {
+  question: string;
+  options: { text: string; correct?: boolean; why: string }[];
+  explain: string;
+}
+
+export interface LabMeta {
+  title?: string;
+  objective?: string;
+  guidedPrompt?: string;
+  challenge?: LabChallenge;
+}
+
+export type CalcLabConfig =
+  | (LabMeta & { type: "limit-explorer"; preset: "hole" | "jump" | "infinite" | "squeeze" | "infinity" | "epsilon-delta" })
+  | (LabMeta & { type: "derivative-explorer"; preset: "quadratic" | "cubic" | "sine" | "exp" | "ln" | "linear-approx"; showSecond?: boolean; initialX?: number })
+  | (LabMeta & { type: "motion-lab"; preset: "throw" | "cubic" | "oscillator" })
+  | (LabMeta & { type: "optimization-lab"; preset: "extrema" | "box" | "newton"; initialX?: number })
+  | (LabMeta & { type: "integral-explorer"; preset: "poly" | "sine" | "signed" | "exp" | "ftc"; initialN?: number; initialMethod?: "left" | "right" | "mid" | "trap" })
+  | (LabMeta & { type: "technique-explorer"; preset: "u-sub" | "ibp" | "trig-sub" | "partial-fractions" | "improper" })
+  | (LabMeta & { type: "solid-revolution-lab"; preset: "disc" | "washer" | "shell" })
+  | (LabMeta & { type: "ode-lab"; preset: "growth" | "logistic" | "cooling" | "euler" })
+  | (LabMeta & { type: "series-lab"; preset: "sequence" | "partial-sums" | "taylor-exp" | "taylor-sin" | "taylor-cos" | "taylor-ln" | "taylor-geom" });
 
 export type Pt = [number, number];
 export interface Curve { a?: number; b?: number; c?: number; cubic?: number; recip?: number; expBase?: number; expCoef?: number; logBase?: number; label?: string;

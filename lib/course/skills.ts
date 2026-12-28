@@ -2,6 +2,7 @@
 // computed, never typed in, so generated practice can't contain a wrong answer.
 import type { Question, McqOption, Pt } from "./types";
 import { at, rad, triangle, rightTriangle, trigTriangle, journeyGraph, param, ellipse, hyperbola, parabola } from "./figures";
+import { registerCalcSkills } from "./calc-skills";
 
 const rnd = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
@@ -2251,7 +2252,7 @@ def({ id: "half-life", name: "Exponential decay and half-life", concept: "expone
     return { kind: "numeric", concept: "exponentials", difficulty: lv, answer: v, tolerance: 0.011, prompt: `A population of ${nt(P0)} falls by ${r}% each year. How many after ${t} years? (2 d.p.)`, mistakes: [{ value: P0 - (P0 * r * t) / 100, why: "It falls by a percentage of the **current** amount each year: multiply by " + (1 - r / 100) + " each time." }],
       explain: `$${nt(P0)} \\times ${1 - r / 100}^{${t}} = ${v}$.` }; }
   return { kind: "numeric", concept: "exponentials", difficulty: lv, answer: end, unit: "g", prompt: `A sample of ${start} g has a half-life of ${h} years. How much is left after ${h * k} years?`,
-    mistakes: [{ value: start / (2 * k), why: "It halves ${k} times: divide by $2^" + k + "$, not by " + 2 * k + "." }], explain: `${h * k} years is ${k} half-lives: $${start} \\times \\left(\\frac{1}{2}\\right)^{${k}} = ${end}$ g.` };
+    mistakes: [{ value: start / (2 * k), why: `It halves ${k} times: divide by $2^{${k}}$, not by ${2 * k}.` }], explain: `${h * k} years is ${k} half-lives: $${start} \\times \\left(\\frac{1}{2}\\right)^{${k}} = ${end}$ g.` };
 }});
 
 def({ id: "number-e", name: "The number e", concept: "exponentials", gen: (lv) => {
@@ -2649,7 +2650,7 @@ def({ id: "torque", name: "Torque", concept: "vectors-3d", gen: (lv) => {
 
 def({ id: "vector-line", name: "Vector equation of a line", concept: "vectors-3d", gen: (lv) => {
   const a = v3(-5, 5), d = v3(-3, 3), t = pick([-3, -2, -1, 2, 3, 4]), P = a.map((x, i) => x + t * d[i]), L = `\\mathbf{r} = ${col3(a)} + t${col3(d)}`;
-  if (lv >= 2 && Math.random() < 0.5) return { kind: "numeric", concept: "vectors-3d", difficulty: lv, answer: t, prompt: `The point $${P3(P)}$ lies on the line $${L}$. Find $t$.`, mistakes: [{ value: -t, why: "Solve $${z(a[0])} + ${zb(d[0])}t = ${z(P[0])}$: check the sign." }], explain: `From the $x$-components: $${z(a[0])} + ${zb(d[0])}t = ${z(P[0])}$, so $t = ${z(t)}$. (The $y$ and $z$ components agree.)` };
+  if (lv >= 2 && Math.random() < 0.5) return { kind: "numeric", concept: "vectors-3d", difficulty: lv, answer: t, prompt: `The point $${P3(P)}$ lies on the line $${L}$. Find $t$.`, mistakes: [{ value: -t, why: `Solve $${z(a[0])} + ${zb(d[0])}t = ${z(P[0])}$: check the sign.` }], explain: `From the $x$-components: $${z(a[0])} + ${zb(d[0])}t = ${z(P[0])}$, so $t = ${z(t)}$. (The $y$ and $z$ components agree.)` };
   return { kind: "mcq", concept: "vectors-3d", difficulty: lv, prompt: `Find the point on $${L}$ where $t = ${t}$.`, options: shuffle([{ text: `$${P3(P)}$`, correct: true }, { text: `$${P3(a.map((x, i) => x + d[i]))}$`, why: `Multiply the direction by $t = ${t}$.` }, { text: `$${P3(a.map((x, i) => t * x + d[i]))}$`, why: "$t$ multiplies the **direction**, not the starting point." }, { text: `$${P3(a.map((x, i) => x - t * d[i]))}$`, why: "It's $+t\\mathbf{d}$." }]),
     explain: `$${col3(a)} + ${zb(t)}${col3(d)} = ${col3(P)}$: the point $${P3(P)}$.` };
 }});
@@ -2880,6 +2881,8 @@ def({ id: "uncertainty", name: "Measurement uncertainty", concept: "statistics",
   return { kind: "numeric", concept: "statistics", difficulty: lv, answer: ans, unit: "cm", prompt: `Find the absolute uncertainty in $(${n(r1d(a))} \\pm ${ua}) ${op === "−" ? "-" : "+"} (${n(r1d(b))} \\pm ${ub})$ cm.`, mistakes: [{ value: r4(Math.abs(ua - ub)), why: `When you ${form === "diff" ? "subtract" : "add"} quantities, absolute uncertainties always **add**.` }, { value: r4(ua * ub), why: "Absolute uncertainties add." }],
     explain: `${form === "diff" ? "Even when subtracting, " : ""}absolute uncertainties add: $${ua} + ${ub} = ${n(ans)}$ cm. The result is $${n(r1d(form === "diff" ? a - b : a + b))} \\pm ${n(ans)}$ cm.` };
 }});
+
+registerCalcSkills(def);
 
 export function generate(skill: string, count: number, level: 1 | 2 | 3 = 1): Question[] {
   const s = SKILLS[skill]; if (!s) return [];

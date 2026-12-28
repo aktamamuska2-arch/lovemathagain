@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Curve, Pt, Widget } from "@/lib/course/types";
 import { RichInline } from "./Rich";
+import { CalcLabView } from "./calculus";
 
 const fmt = (x: number) => (Math.abs(x) >= 10000 ? x.toLocaleString("en-GB").replace(/,/g, " ") : String(x));
 
@@ -443,5 +444,6 @@ export function WidgetView({ w }: { w: Widget }) {
     case "sieve": return <Sieve max={w.max} />;
     case "grid": return <Grid range={w.range} points={w.points} lines={w.lines} curves={w.curves} arrows={w.arrows} areas={w.areas} tangent={w.tangent} explore={w.explore} paths={w.paths} />;
     case "figure": return <Figure polygons={w.polygons} segments={w.segments} arcs={w.arcs} right={w.right} labels={w.labels} circles={w.circles} dots={w.dots} />;
+    case "calc-lab": return <CalcLabView lab={w.lab} />;
   }
 }
