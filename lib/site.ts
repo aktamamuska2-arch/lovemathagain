@@ -2,7 +2,7 @@
 // Set NEXT_PUBLIC_SITE_URL when deploying somewhere else (e.g. a custom domain on Vercel).
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://donkorbn.github.io/lovemathagain").replace(/\/$/, "");
 export const SITE_NAME = "Love Math Again";
-export const SITE_DESCRIPTION = "Learn maths from counting to calculus, one short interactive lesson a day. Free, self-paced and built for adults who want to understand it this time.";
+export const SITE_DESCRIPTION = "Belajar matematika dari berhitung hingga kalkulus lewat satu pelajaran interaktif singkat setiap hari. Gratis, santai, dan dirancang agar benar-benar paham.";
 
 /** Absolute URL for a site path like "/learn/numbers/". */
 export const abs = (path: string) => SITE_URL + (path.startsWith("/") ? path : `/${path}`);

@@ -1,44 +1,44 @@
 import type { Widget } from "@/lib/course/types";
 
 export interface Section { heading?: string; body: string; widget?: Widget; custom?: "fibonacci" | "halves" | "compound" }
-export interface Discovery { slug: string; title: string; teaser: string; minutes: number; colour: string; sections: Section[]; connects: { label: string; href: string }[] }
+export interface Discovery { slug: string; title: string; teaser: string; minutes: number; colour: string; image: string; sections: Section[]; connects: { label: string; href: string }[] }
 
 export const DISCOVERIES: Discovery[] = [
   {
-    slug: "primes", title: "The mystery of prime numbers", teaser: "Simple to define, impossible to predict.", minutes: 5, colour: "#9b51e0",
+    slug: "primes", title: "Misteri bilangan prima", teaser: "Sederhana didefinisikan, mustahil ditebak polanya.", minutes: 5, colour: "#7C3AED", image: "/images/discover-primes.jpg",
     sections: [
-      { body: "A prime is a whole number with exactly two factors: 1 and itself. $2, 3, 5, 7, 11, 13, \\dots$\n\nIt's one of the simplest definitions in mathematics. And yet some of the hardest unsolved problems in the world are about primes." },
-      { heading: "Find them yourself", body: "Over 2 000 years ago, Eratosthenes found the primes by crossing out multiples. Try it.", widget: { kind: "sieve", max: 100 } },
-      { heading: "They never run out", body: "Around 300 BC, Euclid proved there are **infinitely many** primes. His argument is beautiful: suppose you had a list of *all* the primes. Multiply them all together and add 1. That new number leaves a remainder of 1 when divided by every prime on your list, so either it's prime itself or it has a prime factor that wasn't on the list. Either way, the list wasn't complete." },
-      { heading: "But where are they?", body: "Primes thin out as numbers get bigger, but not in any simple pattern. Sometimes two primes sit right next to each other, like $11$ and $13$, or $101$ and $103$. These are **twin primes**. Nobody knows whether there are infinitely many twin primes. It's been an open question for over a century.\n\nPrimes also keep your bank details safe: modern encryption relies on the fact that multiplying two huge primes is easy, but splitting the answer back into them is incredibly hard." },
+      { body: "Bilangan prima adalah bilangan bulat yang tepat memiliki dua faktor: 1 dan dirinya sendiri. $2, 3, 5, 7, 11, 13, \\dots$\n\nIni salah satu definisi paling sederhana dalam matematika. Namun sebagian masalah tersulit yang belum terpecahkan di dunia justru tentang bilangan prima." },
+      { heading: "Temukan sendiri", body: "Lebih dari 2.000 tahun lalu, Eratosthenes menemukan bilangan prima dengan mencoret kelipatannya. Cobalah sendiri.", widget: { kind: "sieve", max: 100 } },
+      { heading: "Jumlahnya tak terbatas", body: "Sekitar 300 SM, Euclid membuktikan bahwa ada **tak hingga banyaknya** bilangan prima. Argumennya sangat indah: andaikan kamu punya daftar *semua* bilangan prima. Kalikan semuanya lalu tambahkan 1. Bilangan baru itu selalu bersisa 1 jika dibagi dengan setiap prima di daftarmu, jadi ia sendiri prima atau punya faktor prima yang belum ada di daftar. Apa pun yang terjadi, daftar itu tidak pernah lengkap." },
+      { heading: "Di mana letaknya?", body: "Bilangan prima makin jarang saat angkanya membesar, tetapi tanpa pola sederhana. Terkadang dua prima duduk bersebelahan, seperti $11$ dan $13$, atau $101$ dan $103$. Ini disebut **prima kembar**. Belum ada yang tahu apakah jumlahnya tak terbatas — ini masih menjadi pertanyaan terbuka selama lebih dari seabad.\n\nBilangan prima juga menjaga keamanan data bankmu: enkripsi modern mengandalkan fakta bahwa mengalikan dua prima raksasa sangat mudah, tetapi memfaktorkannya kembali luar biasa sulit." },
     ],
-    connects: [{ label: "Lesson: Prime numbers", href: "/lesson/primes/" }, { label: "Lesson: Factors and multiples", href: "/lesson/factors-multiples/" }],
+    connects: [{ label: "Pelajaran: Bilangan prima", href: "/lesson/primes/" }, { label: "Pelajaran: Faktor dan kelipatan", href: "/lesson/factors-multiples/" }],
   },
   {
-    slug: "golden-ratio", title: "Rabbits, sunflowers and the golden ratio", teaser: "A sequence that keeps turning up in nature.", minutes: 5, colour: "#f5a524",
+    slug: "golden-ratio", title: "Kelinci, bunga matahari, dan rasio emas", teaser: "Barisan yang terus muncul di alam.", minutes: 5, colour: "#F59E0B", image: "/images/discover-golden-ratio.jpg",
     sections: [
-      { body: "Start with $1, 1$. Each new number is the sum of the two before it:\n\n$$1, 1, 2, 3, 5, 8, 13, 21, 34, 55, \\dots$$\n\nThese are the **Fibonacci numbers**, named after a 13th-century Italian mathematician who used them in a puzzle about breeding rabbits." },
-      { heading: "Divide each by the one before", body: "Something strange happens when you divide each Fibonacci number by the one before it. Step through and watch.", custom: "fibonacci" },
-      { heading: "The golden ratio", body: "The ratios close in on a number called the **golden ratio**, written $\\varphi$ (phi):\n\n$$\\varphi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.618$$\n\nCount the spirals in a sunflower head or a pine cone and you'll often find two neighbouring Fibonacci numbers, like 34 and 55. Packing seeds at the golden angle leaves no gaps, so plants that grow this way use space as efficiently as possible." },
+      { body: "Mulailah dengan $1, 1$. Setiap bilangan baru adalah jumlah dua bilangan sebelumnya:\n\n$$1, 1, 2, 3, 5, 8, 13, 21, 34, 55, \\dots$$\n\nIni adalah **bilangan Fibonacci**, dinamai dari matematikawan Italia abad ke-13 yang memakainya dalam teka-teki perkembangan kelinci." },
+      { heading: "Bagi setiap angka dengan angka sebelumnya", body: "Sesuatu yang unik terjadi saat kamu membagi setiap bilangan Fibonacci dengan bilangan sebelumnya. Lanjutkan langkah demi langkah dan lihat hasilnya.", custom: "fibonacci" },
+      { heading: "Rasio emas", body: "Perbandingan itu terus mendekati sebuah bilangan bernama **rasio emas**, ditulis $\\varphi$ (phi):\n\n$$\\varphi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.618$$\n\nHitung spiral pada bunga matahari atau buah pinus, dan kamu sering menemukan dua bilangan Fibonacci berurutan, seperti 34 dan 55. Menata biji pada sudut emas tidak menyisakan celah, sehingga tanaman memanfaatkan ruang dengan seefisien mungkin." },
     ],
-    connects: [{ label: "Lesson: Patterns and sequences", href: "/lesson/patterns/" }, { label: "Lesson: Decimals", href: "/lesson/decimals/" }],
+    connects: [{ label: "Pelajaran: Pola dan barisan", href: "/lesson/patterns/" }, { label: "Pelajaran: Desimal", href: "/lesson/decimals/" }],
   },
   {
-    slug: "infinity", title: "Adding up forever", teaser: "Can infinitely many things add up to something small?", minutes: 4, colour: "#2f55e4",
+    slug: "infinity", title: "Menjumlahkan tanpa henti", teaser: "Bisakah tak hingga banyaknya hal berjumlah sesuatu yang kecil?", minutes: 4, colour: "#2563EB", image: "/images/discover-infinity.jpg",
     sections: [
-      { body: "Walk halfway to a wall. Then half the remaining distance. Then half of what's left. You take infinitely many steps. Do you ever reach the wall?\n\nThe Greek philosopher Zeno thought this proved motion was impossible." },
-      { heading: "Watch the halves fill up", body: "Each step adds half of what's left: $\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\dots$", custom: "halves" },
-      { heading: "The answer is 1", body: "The gap gets smaller than any amount you can name, so mathematicians say the infinite sum **equals** exactly 1:\n\n$$\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\frac{1}{16} + \\dots = 1$$\n\nThis idea of a limit, getting as close as you like, is the heart of calculus. It's how mathematics tamed infinity." },
+      { body: "Berjalanlah setengah jarak menuju tembok. Lalu setengah dari sisa jaraknya. Lalu setengah dari sisanya lagi. Kamu mengambil tak hingga banyaknya langkah. Apakah kamu pernah sampai ke tembok?\n\nFilsuf Yunani Zeno mengira teka-teki ini membuktikan gerak itu mustahil." },
+      { heading: "Lihat setengah bagian terisi", body: "Setiap langkah menambahkan setengah dari yang tersisa: $\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\dots$", custom: "halves" },
+      { heading: "Jawabannya adalah 1", body: "Celahnya menjadi lebih kecil daripada angka sekecil apa pun yang bisa kamu sebutkan, jadi matematikawan menyatakan jumlah tak hingga ini **sama dengan** tepat 1:\n\n$$\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8} + \\frac{1}{16} + \\dots = 1$$\n\nGagasan limit ini — mendekati sedekat yang kamu mau — adalah jantung kalkulus. Begitulah matematika menjinakkan ketakterhinggaan." },
     ],
-    connects: [{ label: "Lesson: What a fraction is", href: "/lesson/what-is-a-fraction/" }, { label: "Lesson: Equivalent fractions", href: "/lesson/equivalent-fractions/" }],
+    connects: [{ label: "Pelajaran: Apa itu pecahan", href: "/lesson/what-is-a-fraction/" }, { label: "Pelajaran: Pecahan senilai", href: "/lesson/equivalent-fractions/" }],
   },
   {
-    slug: "money", title: "The mathematics of money", teaser: "Why starting to save early changes everything.", minutes: 4, colour: "#17a34a",
+    slug: "money", title: "Matematika di balik uang", teaser: "Mengapa mulai menabung sejak dini mengubah segalanya.", minutes: 4, colour: "#16A34A", image: "/images/discover-money.jpg",
     sections: [
-      { body: "Put GH₵ 1 000 in an account that pays 10% a year. After one year you have GH₵ 1 100. After two years you don't have 1 200: you have **1 210**, because the second year's 10% is paid on the 1 100, interest included.\n\nInterest on interest is called **compound interest**." },
-      { heading: "Play with it", body: "Change the yearly rate and the number of years.", custom: "compound" },
-      { heading: "The rule of 72", body: "A quick estimate: divide 72 by the yearly percentage to find roughly how many years it takes money to double. At 8%, about $72 \\div 8 = 9$ years. At 12%, about 6.\n\nThe same maths works against you on debt, which is why loans with high interest grow so fast." },
+      { body: "Simpan Rp 1.000.000 di rekening yang memberi bunga 10% per tahun. Setelah satu tahun kamu punya Rp 1.100.000. Setelah dua tahun bukan Rp 1.200.000, melainkan **Rp 1.210.000**, karena bunga 10% tahun kedua dihitung dari Rp 1.100.000, termasuk bunganya.\n\nBunga yang menghasilkan bunga lagi disebut **bunga majemuk**." },
+      { heading: "Coba ubah angkanya", body: "Atur suku bunga tahunan dan jumlah tahunnya.", custom: "compound" },
+      { heading: "Aturan 72", body: "Perkiraan cepat: bagi 72 dengan persentase bunga tahunan untuk mengetahui kira-kira berapa tahun uangmu menjadi dua kali lipat. Pada bunga 8%, sekitar $72 \\div 8 = 9$ tahun. Pada 12%, sekitar 6 tahun.\n\nMatematika yang sama juga bekerja berlawanan pada utang, itulah sebabnya pinjaman berbunga tinggi membengkak sangat cepat." },
     ],
-    connects: [{ label: "Lesson: Percentages", href: "/lesson/percentages/" }, { label: "Lesson: Multiplication", href: "/lesson/multiplication/" }],
+    connects: [{ label: "Pelajaran: Persentase", href: "/lesson/percentages/" }, { label: "Pelajaran: Perkalian", href: "/lesson/multiplication/" }],
   },
 ];

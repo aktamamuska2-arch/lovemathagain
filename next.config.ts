@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   basePath,
   trailingSlash: true,
   images: { unoptimized: true },
+  allowedDevOrigins: [
+    "*.run.app",
+    "ais-dev-2fupck3bcl4preuo5ahajf-907762031901.asia-northeast1.run.app",
+    "ais-pre-2fupck3bcl4preuo5ahajf-907762031901.asia-northeast1.run.app",
+    "localhost",
+    "127.0.0.1",
+  ],
 };
 
 export default nextConfig;

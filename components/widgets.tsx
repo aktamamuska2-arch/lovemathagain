@@ -26,7 +26,7 @@ export function NumberLine({ min, max, step = 1, labelEvery, points = [], jumps 
   return (
     <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className={"w-full select-none touch-none " + (onChange ? "cursor-pointer" : "")}
       role={onChange ? "slider" : "img"} aria-valuemin={min} aria-valuemax={max} aria-valuenow={cur ?? undefined} tabIndex={onChange ? 0 : -1}
-      aria-label={onChange ? "Number line: drag or use arrow keys" : "Number line"}
+      aria-label={onChange ? "Garis bilangan: seret atau gunakan tombol panah" : "Garis bilangan"}
       onPointerDown={(e) => { if (!onChange) return; onChange(toVal(e.clientX)); setDrag(true); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not supported */ } }}
       onPointerMove={(e) => { if (drag && onChange) onChange(toVal(e.clientX)); }}
       onPointerUp={() => setDrag(false)}
@@ -80,8 +80,8 @@ export function Blocks({ value = 0, onChange }: { value?: number; onChange?: (v:
       <div className="text-3xl font-semibold tabular-nums">{count}</div>
       {onChange && (
         <div className="flex gap-2">
-          <button type="button" onClick={dec} disabled={count === 0} aria-label={`Remove a ${label.slice(0, -1)}`} className="size-10 rounded-full border border-line text-xl disabled:opacity-30 hover:bg-soft">−</button>
-          <button type="button" onClick={inc} disabled={count === 9} aria-label={`Add a ${label.slice(0, -1)}`} className="size-10 rounded-full border border-line text-xl disabled:opacity-30 hover:bg-soft">+</button>
+          <button type="button" onClick={dec} disabled={count === 0} aria-label={`Kurangi ${label}`} className="size-10 rounded-full border border-line text-xl disabled:opacity-30 hover:bg-soft">−</button>
+          <button type="button" onClick={inc} disabled={count === 9} aria-label={`Tambah ${label}`} className="size-10 rounded-full border border-line text-xl disabled:opacity-30 hover:bg-soft">+</button>
         </div>
       )}
     </div>
@@ -89,9 +89,9 @@ export function Blocks({ value = 0, onChange }: { value?: number; onChange?: (v:
   return (
     <div className="space-y-3">
       <div className="flex gap-3">
-        {col("Hundreds", h, "h", () => set(h + 1, t, o), () => set(h - 1, t, o))}
-        {col("Tens", t, "t", () => set(h, t + 1, o), () => set(h, t - 1, o))}
-        {col("Ones", o, "o", () => set(h, t, o + 1), () => set(h, t, o - 1))}
+        {col("Ratusan", h, "h", () => set(h + 1, t, o), () => set(h - 1, t, o))}
+        {col("Puluhan", t, "t", () => set(h, t + 1, o), () => set(h, t - 1, o))}
+        {col("Satuan", o, "o", () => set(h, t, o + 1), () => set(h, t, o - 1))}
       </div>
       <p className="text-center text-muted text-sm">{h} × 100 + {t} × 10 + {o} × 1 = <span className="text-ink font-semibold text-base">{value}</span></p>
     </div>
@@ -107,11 +107,11 @@ export function ArrayWidget({ rows, cols, interactive }: { rows: number; cols: n
       <div className="mx-auto grid gap-1.5 w-fit" style={{ gridTemplateColumns: `repeat(${c}, minmax(0, 1fr))` }}>
         {Array.from({ length: r * c }, (_, i) => <span key={`${r}-${c}-${i}`} className="size-4 sm:size-5 rounded-full bg-accent animate-[pop_.25s_ease-out_both]" style={{ animationDelay: `${(Math.floor(i / c) * 0.04)}s` }} />)}
       </div>
-      <p className="text-center text-lg"><span className="font-semibold">{r}</span> rows of <span className="font-semibold">{c}</span> = <span className="font-semibold text-accent">{r * c}</span></p>
+      <p className="text-center text-lg"><span className="font-semibold">{r}</span> baris × <span className="font-semibold">{c}</span> kolom = <span className="font-semibold text-accent">{r * c}</span></p>
       {interactive && (
         <div className="grid sm:grid-cols-2 gap-3 max-w-md mx-auto">
-          <label className="text-sm text-muted">Rows: {r}<input type="range" min={1} max={10} value={r} onChange={(e) => setR(+e.target.value)} className="w-full accent-[var(--color-accent)]" /></label>
-          <label className="text-sm text-muted">Columns: {c}<input type="range" min={1} max={12} value={c} onChange={(e) => setC(+e.target.value)} className="w-full accent-[var(--color-accent)]" /></label>
+          <label className="text-sm text-muted">Baris: {r}<input type="range" min={1} max={10} value={r} onChange={(e) => setR(+e.target.value)} className="w-full accent-[var(--color-accent)]" /></label>
+          <label className="text-sm text-muted">Kolom: {c}<input type="range" min={1} max={12} value={c} onChange={(e) => setC(+e.target.value)} className="w-full accent-[var(--color-accent)]" /></label>
         </div>
       )}
     </div>
@@ -133,12 +133,12 @@ export function FractionBar({ parts, shaded, onToggle, interactiveParts, label =
           <button type="button" key={i} disabled={!onToggle && !interactiveParts}
             onClick={() => onToggle ? onToggle(i) : setS(i + 1 === s ? i : i + 1)}
             className={"flex-1 border-ink transition-colors " + (i ? "border-l-2 " : "") + (isOn(i) ? "bg-accent" : "bg-white hover:bg-soft")}
-            aria-label={`Part ${i + 1} of ${P}${isOn(i) ? ", shaded" : ""}`} />
+            aria-label={`Bagian ${i + 1} dari ${P}${isOn(i) ? ", diarsir" : ""}`} />
         ))}
       </div>
-      {label && <p className="text-center text-lg"><RichInline text={`$\\dfrac{${count}}{${P}}$ shaded`} /></p>}
+      {label && <p className="text-center text-lg"><RichInline text={`$\\dfrac{${count}}{${P}}$ diarsir`} /></p>}
       {interactiveParts && (
-        <label className="block max-w-xs mx-auto text-sm text-muted">Equal parts: {P}
+        <label className="block max-w-xs mx-auto text-sm text-muted">Bagian sama besar: {P}
           <input type="range" min={2} max={12} value={P} onChange={(e) => setP(+e.target.value)} className="w-full accent-[var(--color-accent)]" />
         </label>
       )}
@@ -172,8 +172,8 @@ export function Balance({ left, right, steps = [] }: { left: string; right: stri
           <div className="flex justify-center gap-2">
             <button type="button" onClick={() => setI(0)} disabled={i === 0} className="px-4 h-10 rounded-xl border border-line disabled:opacity-30">Reset</button>
             {i === steps.length
-              ? <span className="px-4 h-10 rounded-xl bg-ok-soft text-ok-dark font-semibold inline-flex items-center">Solved ✓</span>
-              : <button type="button" onClick={() => setI(i + 1)} className="px-4 h-10 rounded-xl bg-ink text-white font-semibold">Next step</button>}
+              ? <span className="px-4 h-10 rounded-xl bg-ok-soft text-ok-dark font-bold inline-flex items-center">Selesai ✓</span>
+              : <button type="button" onClick={() => setI(i + 1)} className="px-4 h-10 rounded-xl bg-brand text-white font-bold shadow-[0_3px_0_var(--color-brand-dark)] active:translate-y-0.5 transition-transform cursor-pointer">Langkah berikutnya</button>}
           </div>
         </div>
       )}
@@ -197,7 +197,7 @@ export function Dots({ count, groupSize }: { count: number; groupSize?: number }
 }
 
 export function PlaceChart({ value }: { value: number }) {
-  const names = ["Ones", "Tens", "Hundreds", "Thousands", "Ten thousands", "Hundred thousands", "Millions", "Ten millions", "Hundred millions"];
+  const names = ["Satuan", "Puluhan", "Ratusan", "Ribuan", "Puluh ribuan", "Ratus ribuan", "Jutaan", "Puluh jutaan", "Ratus jutaan"];
   const digits = String(value).split("");
   return (
     <div className="overflow-x-auto">
@@ -232,8 +232,8 @@ export function Sieve({ max = 100 }: { max?: number }) {
         })}
       </div>
       <p className="text-center text-sm text-muted">
-        {done ? `Done! Every number left is prime. There are ${max > 1 ? Array.from({ length: max }, (_, i) => i + 1).filter((k) => k > 1 && !crossed.has(k)).length : 0} primes up to ${max}.`
-          : `Tap ${nextPrime} to keep it and cross out its multiples.`}
+        {done ? `Selesai! Semua bilangan yang tersisa adalah prima. Ada ${max > 1 ? Array.from({ length: max }, (_, i) => i + 1).filter((k) => k > 1 && !crossed.has(k)).length : 0} bilangan prima hingga ${max}.`
+          : `Ketuk ${nextPrime} untuk menyimpannya dan mencoret semua kelipatannya.`}
       </p>
     </div>
   );
@@ -277,7 +277,7 @@ export function Grid({ range = 6, points = [], lines = [], curves = [], arrows =
   };
   return (
     <div className="space-y-3">
-      <svg viewBox={`0 0 ${S} ${S}`} className="w-full max-w-[380px] mx-auto block select-none" role="img" aria-label="Coordinate grid">
+      <svg viewBox={`0 0 ${S} ${S}`} className="w-full max-w-[380px] mx-auto block select-none" role="img" aria-label="Bidang koordinat">
         {ticks.map((t) => (
           <g key={t}>
             <line x1={X(t)} x2={X(t)} y1={Y(range)} y2={Y(-range)} className="stroke-line" strokeWidth={t === 0 ? 0 : 1} />
@@ -348,18 +348,18 @@ export function Grid({ range = 6, points = [], lines = [], curves = [], arrows =
       )}
       {tangent && (
         <div className="max-w-[380px] mx-auto space-y-2">
-          <p className="text-center text-lg font-semibold"><span className="text-muted font-normal">at </span><span className="text-accent">x = {fmtNum(x0)}</span><span className="text-muted font-normal">, gradient = </span><span className="text-gold">{fmtNum(+((curveFn(tangent)(x0 + 1e-4) - curveFn(tangent)(x0 - 1e-4)) / 2e-4).toFixed(2))}</span></p>
-          <label className="flex items-center gap-3 text-sm"><span className="w-20 shrink-0 text-muted">slide x</span>
-            <input type="range" min={-range + 1} max={range - 1} step={0.5} value={x0} onChange={(e) => setX0(+e.target.value)} className="flex-1 accent-[var(--color-accent)]" aria-label="Point on the curve" /></label>
+          <p className="text-center text-lg font-semibold"><span className="text-muted font-normal">pada </span><span className="text-accent">x = {fmtNum(x0)}</span><span className="text-muted font-normal">, gradien = </span><span className="text-gold">{fmtNum(+((curveFn(tangent)(x0 + 1e-4) - curveFn(tangent)(x0 - 1e-4)) / 2e-4).toFixed(2))}</span></p>
+          <label className="flex items-center gap-3 text-sm"><span className="w-20 shrink-0 text-muted">geser x</span>
+            <input type="range" min={-range + 1} max={range - 1} step={0.5} value={x0} onChange={(e) => setX0(+e.target.value)} className="flex-1 accent-[var(--color-accent)]" aria-label="Titik pada kurva" /></label>
         </div>
       )}
       {explore && (
         <div className="max-w-[380px] mx-auto space-y-2">
           <p className="text-center text-lg font-semibold text-accent">{lineLabel(m, c)}</p>
-          <label className="flex items-center gap-3 text-sm"><span className="w-36 shrink-0 whitespace-nowrap text-muted">gradient m = <b className="text-ink">{fmtNum(m)}</b></span>
-            <input type="range" min={-3} max={3} step={0.5} value={m} onChange={(e) => setM(+e.target.value)} className="flex-1 accent-[var(--color-accent)]" aria-label="Gradient" /></label>
-          <label className="flex items-center gap-3 text-sm"><span className="w-36 shrink-0 whitespace-nowrap text-muted">intercept c = <b className="text-ink">{fmtNum(c)}</b></span>
-            <input type="range" min={-4} max={4} step={1} value={c} onChange={(e) => setC(+e.target.value)} className="flex-1 accent-[var(--color-gold)]" aria-label="Intercept" /></label>
+          <label className="flex items-center gap-3 text-sm"><span className="w-36 shrink-0 whitespace-nowrap text-muted">gradien m = <b className="text-ink">{fmtNum(m)}</b></span>
+            <input type="range" min={-3} max={3} step={0.5} value={m} onChange={(e) => setM(+e.target.value)} className="flex-1 accent-[var(--color-accent)]" aria-label="Gradien" /></label>
+          <label className="flex items-center gap-3 text-sm"><span className="w-36 shrink-0 whitespace-nowrap text-muted">titik potong c = <b className="text-ink">{fmtNum(c)}</b></span>
+            <input type="range" min={-4} max={4} step={1} value={c} onChange={(e) => setC(+e.target.value)} className="flex-1 accent-[var(--color-gold)]" aria-label="Titik potong" /></label>
         </div>
       )}
     </div>

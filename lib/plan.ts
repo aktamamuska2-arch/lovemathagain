@@ -19,18 +19,18 @@ export interface Step { phase: number; unit: string; kind: Kind; title: string; 
 export interface Day extends Step { n: number; date: string }
 
 export const KIND_LABEL: Record<Kind, string> = {
-  lesson: "Lesson", learn: "Learn", practice: "Practice", unit: "Unit practice",
-  test: "Checkpoint", review: "Review", capstone: "Physics problems",
+  lesson: "Pelajaran", learn: "Belajar", practice: "Latihan", unit: "Latihan unit",
+  test: "Evaluasi", review: "Ulasan", capstone: "Soal fisika",
 };
 
 export const TASKS: Record<Kind, string> = {
-  lesson: "Learn it (15 min): read the lesson and copy the worked examples into your notebook. Practise (10 min): do the practice problems and mark them straight away.",
-  learn: "Learn day: read the lesson, copy every worked example, then try the first 5 practice problems. Write one line on what still feels shaky.",
-  practice: "Practice day: do all the practice problems on yesterday's lesson, easy to hard. Mark them, then redo every mistake until it comes out right.",
-  unit: "Unit practice: the mixed questions on the unit page, with no notes. Under 80%? Reread those lessons on Sunday.",
-  test: "Checkpoint test: the timed questions on the phase page, 30 minutes, no notes. Under 75%? Spend the next two Sundays on your weakest units.",
-  review: "First redo any day you missed this week. Then pick the 10 problems you got wrong or found hardest this week and solve them again on a blank page, without notes.",
-  capstone: "Find 5 problems on this topic in a first-year physics textbook. For each one, write down which maths you used before you solve it.",
+  lesson: "Pelajari (15 menit): baca pelajaran dan salin contoh soal ke buku catatanmu. Latihan (10 menit): kerjakan soal latihan lalu periksa langsung.",
+  learn: "Hari belajar: baca pelajaran, salin semua contoh soal, lalu coba 5 soal latihan pertama. Catat bagian yang masih terasa ragu.",
+  practice: "Hari latihan: kerjakan semua soal latihan dari pelajaran kemarin, dari mudah ke sulit. Periksa dan ulangi setiap kesalahan hingga benar.",
+  unit: "Latihan unit: kerjakan soal campuran di halaman unit tanpa melihat catatan. Di bawah 80%? Baca ulang pelajaran itu di hari Minggu.",
+  test: "Tes evaluasi: kerjakan soal berbatas waktu di halaman tahap, 30 menit tanpa catatan. Di bawah 75%? Luangkan dua Minggu berikutnya untuk unit terlemahmu.",
+  review: "Ulangi dulu hari yang terlewat minggu ini. Lalu pilih 10 soal tersulit atau yang salah minggu ini dan kerjakan lagi di kertas kosong tanpa catatan.",
+  capstone: "Cari 5 soal tentang topik ini di buku teks fisika tingkat dasar. Untuk setiap soal, tulis konsep matematika yang digunakan sebelum menyelesaikannya.",
 };
 
 export const lessonHref = (p: Phase, u: Unit, l: Lesson) => `/notes/${p.slug}/${u.slug}/${l.slug}/`;
@@ -52,12 +52,12 @@ export function steps(c: Curriculum): Step[] {
           out.push({ phase: pi, unit: u.name, kind: "lesson", title: l.title, href });
         }
       }
-      out.push({ phase: pi, unit: u.name, kind: "unit", title: "Unit practice: " + u.name, href: unitHref(p, u) });
+      out.push({ phase: pi, unit: u.name, kind: "unit", title: "Latihan unit: " + u.name, href: unitHref(p, u) });
     }
-    out.push({ phase: pi, unit: p.name, kind: "test", title: "Checkpoint test: " + p.name, href: phaseHref(p) });
+    out.push({ phase: pi, unit: p.name, kind: "test", title: "Tes evaluasi: " + p.name, href: phaseHref(p) });
   });
   const last = c.phases.length - 1;
-  for (const t of c.capstone) out.push({ phase: last, unit: "Capstone", kind: "capstone", title: "Physics problems: " + t, href: "" });
+  for (const t of c.capstone) out.push({ phase: last, unit: "Capstone", kind: "capstone", title: "Soal fisika: " + t, href: "" });
   return out;
 }
 
@@ -74,7 +74,7 @@ export function layout(seq: Step[], start: string, total: number): Day[] {
     const date = isoDate(d);
     if (d.getDay() === 0) {
       const prev = out.length ? out[out.length - 1].phase : 0;
-      out.push({ n: n + 1, date, phase: prev, unit: "Weekly review", kind: "review", title: "Weekly review & catch-up", href: "" });
+      out.push({ n: n + 1, date, phase: prev, unit: "Ulasan mingguan", kind: "review", title: "Ulasan mingguan & kejar materi", href: "" });
     } else {
       const st = seq[Math.min(i++, seq.length - 1)];
       out.push({ n: n + 1, date, ...st });

@@ -302,14 +302,14 @@ export const PLACEMENT: Record<string, string> = {
 
 /** Look and feel for each phase of the curriculum. */
 export const PHASE_STYLE: { colour: string; soft: string; glyph: string }[] = [
-  { colour: "#3B5BDB", soft: "#E8EEFF", glyph: "123" },
-  { colour: "#C2541F", soft: "#FFEDE3", glyph: "½" },
-  { colour: "#C2255C", soft: "#FFE8EF", glyph: "x" },
-  { colour: "#087F5B", soft: "#E2F7F0", glyph: "∠" },
-  { colour: "#E8590C", soft: "#FFF0E3", glyph: "f(x)" },
-  { colour: "#0C8599", soft: "#E3F7FA", glyph: "sin" },
-  { colour: "#5F3DC4", soft: "#EFEBFF", glyph: "→" },
-  { colour: "#364FC7", soft: "#E7ECFF", glyph: "d/dx" },
-  { colour: "#AE3EC9", soft: "#F8E8FC", glyph: "∫" },
-  { colour: "#1E7F52", soft: "#E3F6EC", glyph: "∇" },
+  { colour: "#2563EB", soft: "#EFF6FF", glyph: "123" },
+  { colour: "#EA580C", soft: "#FFF7ED", glyph: "½" },
+  { colour: "#DB2777", soft: "#FDF2F8", glyph: "x" },
+  { colour: "#059669", soft: "#ECFDF5", glyph: "∠" },
+  { colour: "#D97706", soft: "#FFFBEB", glyph: "f(x)" },
+  { colour: "#0284C7", soft: "#F0F9FF", glyph: "sin" },
+  { colour: "#7C3AED", soft: "#F5F3FF", glyph: "→" },
+  { colour: "#4F46E5", soft: "#EEF2FF", glyph: "d/dx" },
+  { colour: "#C026D3", soft: "#FDF4FF", glyph: "∫" },
+  { colour: "#0D9488", soft: "#F0FDFA", glyph: "∇" },
 ];

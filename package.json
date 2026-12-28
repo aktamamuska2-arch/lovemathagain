@@ -4,7 +4,7 @@
   "private": true,
   "description": "Love Math Again: a free 730-day maths habit, from counting to university maths for physics.",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "node scripts/export-plan.mjs && next build",
     "start": "npx serve out",
     "check": "node scripts/check-answers.mjs && tsx scripts/check-course.ts",

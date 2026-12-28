@@ -22,20 +22,24 @@ export default function ReviewPage() {
     // Plan once per visit.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
-  if (!ready || !plan) return <div className="min-h-dvh bg-white" />;
+  if (!ready || !plan) return <div className="min-h-dvh bg-canvas" />;
   if (!plan.cards.length) {
     return (
-      <div className="min-h-dvh bg-white grid place-items-center px-6 text-center">
-        <div className="max-w-sm space-y-4">
-          <p className="text-5xl" aria-hidden>🌱</p>
-          <h1 className="text-3xl font-semibold">Nothing to review yet</h1>
-          <p className="text-muted">Finish a lesson and its skills will come back here at just the right time to make them stick.</p>
-          <Link href="/" className="btn-primary">Back home</Link>
+      <div className="min-h-dvh bg-canvas grid place-items-center px-6 text-center">
+        <div className="card p-8 max-w-sm space-y-5">
+          <div className="mx-auto size-16 rounded-2xl bg-ok-soft border-2 border-ok/30 text-ok grid place-items-center" aria-hidden>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5V3m0 9a8 8 0 0 1-13.7 5.7L4 15.5V21" /></svg>
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-ink">Belum ada yang perlu diulas</h1>
+            <p className="text-muted text-[15px] mt-1.5">Selesaikan satu pelajaran dulu agar kemampuannya muncul kembali di sini pada waktu yang tepat.</p>
+          </div>
+          <Link href="/" className="btn-ok w-full">Kembali ke beranda</Link>
         </div>
       </div>
     );
   }
-  return <LessonPlayer id="review" mode="review" title={plan.early ? "Early review" : "Review"} cards={plan.cards} concepts={plan.concepts} exitHref="/" next={null} />;
+  return <LessonPlayer id="review" mode="review" title={plan.early ? "Ulasan lebih awal" : "Ulasan"} cards={plan.cards} concepts={plan.concepts} exitHref="/" next={null} />;
 }
 
 function shuffleCards(cs: Card[]) { return cs.map((c) => [Math.random(), c] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]); }

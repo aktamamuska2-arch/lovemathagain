@@ -1,20 +1,17 @@
 /* Styles for the long-form notes and the 730-day plan. Scoped under .legacy. */
-:root { --bg: #ffffff; --grid: #e6eef9; --ink: #1b2230; --muted: #5a6376;
-  --blue: #1f4fd1; --on-blue: #ffffff; --red: #d23f36; --pale: #f2f6fc;
-  --line: #d6e0ed; --miss: #f7dcd8; --card: #ffffffef; --good: #1f4fd1;
-  --serif: "Literata", "Iowan Old Style", Georgia, "Times New Roman", serif;
-  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive; }
-@media (prefers-color-scheme: dark) {
-:root { --bg: #16211c; --grid: #1e2c26; --ink: #eef1ea; --muted: #a9b5ad;
-    --blue: #f0dc8c; --on-blue: #16211c; --red: #ff8f80; --pale: #1d2a24;
-    --line: #2d3e36; --miss: #4a302c; --card: #16211cef; }
+.legacy {
+  --bg: #f5f7fb; --grid: #e8eef7; --ink: #14213d; --muted: #5b6b82;
+  --blue: #2563eb; --on-blue: #ffffff; --red: #ea580c; --pale: #eff6ff;
+  --line: #dbe4f0; --miss: #fee2e2; --card: #ffffff; --good: #16a34a;
+  --serif: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 }
 .legacy * { box-sizing: border-box; min-width: 0; }
 .legacy { scroll-padding-top: 72px; }
 .legacy { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); overflow-x: clip;
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px; }
+  background-size: 28px 28px; }
 .legacy a { color: var(--blue); }
 .legacy h1, .legacy h2, .legacy h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; text-wrap: balance; }
 .legacy h1 { font-size: clamp(30px, 4.6vw, 46px); margin: 0 0 10px; }

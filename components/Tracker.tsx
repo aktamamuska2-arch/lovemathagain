@@ -11,7 +11,7 @@ const START_KEY = "lma-start";
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 const fmt = (s: string, o: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) =>
-  parseDate(s).toLocaleDateString("en-GB", o);
+  parseDate(s).toLocaleDateString("id-ID", o);
 const longDate = (s: string) => fmt(s, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 export default function Tracker({ seq, phases, defaultStart, total }: Props) {
@@ -41,7 +41,7 @@ export default function Tracker({ seq, phases, defaultStart, total }: Props) {
   const cur = sel ?? tIdx;
   const day = days[cur];
   const phase = phaseFilter ?? days[tIdx].phase;
-  const open = (i: number) => days[i].date <= now;
+  const open = (_i: number) => true;
 
   const save = (next: Set<number>) => {
     setDone(next);
@@ -81,7 +81,7 @@ export default function Tracker({ seq, phases, defaultStart, total }: Props) {
     : days.filter((d) => d.phase === phase);
   const phaseRange = (pi: number) => {
     const ds = days.filter((d) => d.phase === pi && d.kind !== "review");
-    return ds.length ? `${fmt(ds[0].date, { day: "numeric", month: "short", year: "numeric" })} to ${fmt(ds[ds.length - 1].date, { day: "numeric", month: "short", year: "numeric" })}` : "";
+    return ds.length ? `${fmt(ds[0].date, { day: "numeric", month: "short", year: "numeric" })} sampai ${fmt(ds[ds.length - 1].date, { day: "numeric", month: "short", year: "numeric" })}` : "";
   };
 
   const isDone = done.has(day.n), isToday = cur === tIdx && !before && !after;
@@ -90,67 +90,66 @@ export default function Tracker({ seq, phases, defaultStart, total }: Props) {
   return (
     <>
       <section className="wrap hero">
-        <h1>Maths every morning</h1>
+        <h1>Matematika setiap pagi</h1>
         <p className="muted" style={{ fontSize: 17, margin: 0 }}>
-          730 days from {longDate(start)}. Thirty minutes a day, from counting to the maths a physics degree starts with.
+          730 hari sejak {longDate(start)}. Tiga puluh menit sehari, dari berhitung hingga matematika awal kuliah fisika.
         </p>
         <p className="startrow">
-          <label htmlFor="start">Your start date</label>
+          <label htmlFor="start">Tanggal mulai</label>
           <input type="date" id="start" value={start} onChange={(e) => changeStart(e.target.value)} />
-          <span className="muted small">Starting later? Change it and the whole plan moves with you.</span>
+          <span className="muted small">Mulai di lain hari? Ubah tanggalnya dan seluruh rencana ikut bergeser.</span>
         </p>
 
         <div className="top">
           <article className="card page" aria-live="polite">
             <div className="meta">
-              {before && cur === 0 ? <b>Starts in {daysToGo} day{daysToGo === 1 ? "" : "s"}</b> : isToday ? <b>Today</b> : null}
-              <span>Day {day.n} of {total}</span><span>{longDate(day.date)}</span>
+              {before && cur === 0 ? <b>Mulai dalam {daysToGo} hari</b> : isToday ? <b>Hari ini</b> : null}
+              <span>Hari {day.n} dari {total}</span><span>{longDate(day.date)}</span>
             </div>
             <div className="meta" style={{ marginTop: 4 }}>
-              <span>Phase {day.phase + 1}: {phases[day.phase].name}</span><span>{day.unit}</span><span>{KIND_LABEL[day.kind]}</span>
+              <span>Tahap {day.phase + 1}: {phases[day.phase].name}</span><span>{day.unit}</span><span>{KIND_LABEL[day.kind]}</span>
             </div>
             <h2>{day.title}</h2>
             <p className="task">{TASKS[day.kind]}</p>
             {day.kind !== "review" && (
               <ul className="routine">
-                <li><b>5 min</b>Warm-up: one problem from yesterday</li>
-                <li><b>15 min</b>Learn and copy examples</li>
-                <li><b>10 min</b>Practise, mark, fix</li>
+                <li><b>5 menit</b>Pemanasan: satu soal dari kemarin</li>
+                <li><b>15 menit</b>Belajar dan salin contoh</li>
+                <li><b>10 menit</b>Latihan, periksa, perbaiki</li>
               </ul>
             )}
             <div className="row">
-              {day.href && <Link className="btn go" href={day.href}>Open the lesson →</Link>}
+              {day.href && <Link className="btn go" href={day.href}>Buka pelajaran →</Link>}
               <button className={"go" + (isDone ? " on" : "")} style={day.href ? { background: "transparent", color: "var(--blue)" } : undefined}
                 onClick={() => toggle(day.n)} disabled={!open(cur)}>
-                {isDone ? "✓ Done — undo" : "Mark done"}
+                {isDone ? "✓ Selesai — batal" : "Tandai selesai"}
               </button>
-              <button onClick={() => go(cur - 1)} disabled={cur === 0} aria-label="Previous day">‹ Prev</button>
-              <button onClick={() => go(cur + 1)} disabled={cur === days.length - 1} aria-label="Next day">Next ›</button>
-              {cur !== tIdx && <button onClick={() => setSel(null)}>Back to today</button>}
+              <button onClick={() => go(cur - 1)} disabled={cur === 0} aria-label="Hari sebelumnya">‹ Sebelumnya</button>
+              <button onClick={() => go(cur + 1)} disabled={cur === days.length - 1} aria-label="Hari berikutnya">Berikutnya ›</button>
+              {cur !== tIdx && <button onClick={() => setSel(null)}>Kembali ke hari ini</button>}
             </div>
-            {!open(cur) && <p className="muted small" style={{ marginTop: 10 }}>You can tick this day from {fmt(day.date)}.</p>}
           </article>
 
           <aside className="stats">
             <div className="card">
               <div className="big">{streak}</div>
-              <div className="muted small">days in a row</div>
+              <div className="muted small">hari beruntun</div>
               <p className="muted small" style={{ margin: "8px 0 0" }}>
-                {best ? `Best run: ${best} day${best === 1 ? "" : "s"}` : `Your first square goes in on ${fmt(start, { day: "numeric", month: "long" })}.`}
+                {best ? `Rekor terbaik: ${best} hari` : `Kotak pertamamu dimulai pada ${fmt(start, { day: "numeric", month: "long" })}.`}
               </p>
             </div>
             <div className="card">
-              <div className="muted small">Days done</div>
+              <div className="muted small">Hari selesai</div>
               <div className="big" style={{ fontSize: 44 }}>{done.size} / {total}</div>
               <div className="bar"><i style={{ width: `${(done.size / total) * 100}%` }} /></div>
-              <div className="muted small">Phase {days[tIdx].phase + 1} ({phases[days[tIdx].phase].short}): {pDone} of {pDays.length} days</div>
+              <div className="muted small">Tahap {days[tIdx].phase + 1} ({phases[days[tIdx].phase].short}): {pDone} dari {pDays.length} hari</div>
             </div>
           </aside>
         </div>
       </section>
 
       <section className="wrap">
-        <h2>Two years, one square a day</h2>
+        <h2>Dua tahun, satu kotak per hari</h2>
         <div className="card months">
           {months.map(([m, idx]) => (
             <div className="mo" key={m}>
@@ -162,8 +161,8 @@ export default function Tracker({ seq, phases, defaultStart, total }: Props) {
                     i === tIdx && !before && !after ? "today" : "", i === cur ? "sel" : ""].join(" ");
                   return (
                     <button key={i} className={cls} style={{ gridColumn: +d.date.slice(8) }} onClick={() => go(i)}
-                      title={`Day ${d.n} · ${fmt(d.date)} · ${d.title}`}
-                      aria-label={`Day ${d.n}, ${fmt(d.date)}: ${d.title}${done.has(d.n) ? ", done" : ""}`} />
+                      title={`Hari ${d.n} · ${fmt(d.date)} · ${d.title}`}
+                      aria-label={`Hari ${d.n}, ${fmt(d.date)}: ${d.title}${done.has(d.n) ? ", selesai" : ""}`} />
                   );
                 })}
               </div>
@@ -171,44 +170,44 @@ export default function Tracker({ seq, phases, defaultStart, total }: Props) {
           ))}
         </div>
         <div className="key">
-          <span><i style={{ background: "var(--blue)", borderColor: "var(--blue)" }} />Done</span>
-          <span><i style={{ background: "var(--miss)", borderColor: "transparent" }} />Missed</span>
-          <span><i style={{ background: "var(--pale)" }} />Sunday review</span>
-          <span><i style={{ outline: "2px solid var(--red)" }} />Today</span>
-          <span>Tap a square to open that day. Your ticks are saved in this browser.</span>
+          <span><i style={{ background: "var(--blue)", borderColor: "var(--blue)" }} />Selesai</span>
+          <span><i style={{ background: "var(--miss)", borderColor: "transparent" }} />Terlewat</span>
+          <span><i style={{ background: "var(--pale)" }} />Ulasan Minggu</span>
+          <span><i style={{ outline: "2px solid var(--red)" }} />Hari ini</span>
+          <span>Ketuk kotak untuk membuka hari tersebut. Progres disimpan di browser ini.</span>
         </div>
       </section>
 
       <section className="wrap">
-        <h2>The full plan</h2>
-        <div className="chips" role="toolbar" aria-label="Phases">
+        <h2>Rencana lengkap</h2>
+        <div className="chips" role="toolbar" aria-label="Tahap">
           {phases.map((p, i) => (
             <button key={i} aria-pressed={!query && i === phase} onClick={() => { setPhaseFilter(i); setQ(""); }}>{i + 1}. {p.short}</button>
           ))}
         </div>
         <div className="row">
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a topic, e.g. quadratic" aria-label="Search the plan" />
-          <button onClick={() => { setPhaseFilter(null); setQ(""); setSel(null); }}>Jump to today</button>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari topik, mis. quadratic" aria-label="Cari di rencana" />
+          <button onClick={() => { setPhaseFilter(null); setQ(""); setSel(null); }}>Lompat ke hari ini</button>
         </div>
         <p className="muted small" style={{ margin: "14px 0 0" }}>
-          {query ? `${rows.length} day${rows.length === 1 ? "" : "s"} match “${q.trim()}”` : `Phase ${phase + 1}: ${phases[phase].name} · ${phaseRange(phase)}`}
+          {query ? `${rows.length} hari cocok dengan “${q.trim()}”` : `Tahap ${phase + 1}: ${phases[phase].name} · ${phaseRange(phase)}`}
         </p>
         <div className="list">
           {rows.length ? rows.map((d) => {
             const i = d.n - 1;
             return (
               <div key={d.n} className={`item${d.kind === "review" ? " rev" : ""}${i === tIdx && !before ? " is-today" : ""}`} onClick={() => go(i)}>
-                <input type="checkbox" checked={done.has(d.n)} disabled={!open(i)} aria-label={`Mark day ${d.n} done`}
+                <input type="checkbox" checked={done.has(d.n)} disabled={!open(i)} aria-label={`Tandai hari ${d.n} selesai`}
                   onClick={(e) => e.stopPropagation()} onChange={() => toggle(d.n)} />
                 <span className="d">{fmt(d.date)}</span>
-                <span className="n">Day {d.n}</span>
+                <span className="n">Hari {d.n}</span>
                 <span className="t">
                   {d.href ? <Link href={d.href} onClick={(e) => e.stopPropagation()}>{d.title}</Link> : d.title}
                   <span className="u">{d.unit} · {KIND_LABEL[d.kind]}</span>
                 </span>
               </div>
             );
-          }) : <p style={{ padding: 14, margin: 0 }}>Nothing matches. Try a shorter word.</p>}
+          }) : <p style={{ padding: 14, margin: 0 }}>Tidak ada yang cocok. Coba kata yang lebih singkat.</p>}
         </div>
       </section>
     </>

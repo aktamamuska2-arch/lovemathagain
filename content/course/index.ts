@@ -34,9 +34,11 @@ const SOURCES: Module[] = [numbers, arithmetic, fractions, reasoning, algebra, n
 const BY_ID = new Map(SOURCES.flatMap((m) => m.lessons).map((l) => [l.id, l] as const));
 const WRITTEN = new Set<string>(written as string[]);
 
-/** One stop on a unit's path: an interactive lesson, or a curriculum lesson not built yet. */
-export type Stop = { kind: "lesson"; lesson: Lesson } | { kind: "soon"; title: string; notes?: string };
-export interface Unit extends Module { phase: number; stops: Stop[]; total: number }
+/** One stop on a unit's path: an interactive lesson, or a curriculum lesson with written notes/study guide. */
+export type Stop =
+  | { kind: "lesson"; lesson: Lesson; notes?: string; written?: boolean }
+  | { kind: "soon"; title: string; notes: string; written: boolean };
+export interface Unit extends Module { phase: number; phaseSlug: string; unitSlug: string; notesHref: string; stops: Stop[]; total: number }
 export interface Phase { n: number; slug: string; name: string; short: string; colour: string; soft: string; glyph: string; units: Unit[] }
 
 /** The whole curriculum as a path: phases → units → lessons, in order. */
@@ -47,13 +49,16 @@ export const PHASES: Phase[] = curriculum.phases.map((p, pi) => {
     const placed = (slug?: string) => [...BY_ID.values()].filter((l) => PLACEMENT[l.id] === (slug ? `${unitPath}/${slug}` : unitPath));
     const stops: Stop[] = u.lessons.flatMap((cl): Stop[] => {
       const built = placed(cl.slug);
-      const notes = WRITTEN.has(`${unitPath}/${cl.slug}`) ? `/notes/${unitPath}/${cl.slug}/` : undefined;
-      return built.length ? built.map((lesson) => ({ kind: "lesson" as const, lesson: { ...lesson, notes: lesson.notes ?? notes } })) : [{ kind: "soon" as const, title: cl.title, notes }];
-    }).concat(placed().map((lesson) => ({ kind: "lesson" as const, lesson })));
+      const isWr = WRITTEN.has(`${unitPath}/${cl.slug}`);
+      const notes = `/notes/${unitPath}/${cl.slug}/`;
+      return built.length
+        ? built.map((lesson) => ({ kind: "lesson" as const, lesson: { ...lesson, notes: lesson.notes ?? notes }, notes, written: isWr }))
+        : [{ kind: "soon" as const, title: cl.title, notes, written: isWr }];
+    }).concat(placed().map((lesson) => ({ kind: "lesson" as const, lesson, notes: lesson.notes, written: true })));
     const lessons = stops.flatMap((s) => (s.kind === "lesson" ? [s.lesson] : []));
     return {
-      id: u.slug.replace(/^\d+-/, ""), title: u.name, phase: pi + 1, stops, lessons, total: u.lessons.length,
-      description: `${u.name}, part of ${p.name}: ${u.lessons.slice(0, 4).map((l) => l.title.toLowerCase()).join(", ")}${u.lessons.length > 4 ? " and more" : ""}.`,
+      id: u.slug.replace(/^\d+-/, ""), title: u.name, phase: pi + 1, phaseSlug: p.slug, unitSlug: u.slug, notesHref: `/notes/${unitPath}/`, stops, lessons, total: u.lessons.length,
+      description: `${u.name}, bagian dari ${p.name}: ${u.lessons.slice(0, 4).map((l) => l.title.toLowerCase()).join(", ")}${u.lessons.length > 4 ? " dan lainnya" : ""}.`,
       colour: st.colour, soft: st.soft, glyph: st.glyph,
     };
   });
@@ -68,9 +73,9 @@ export const UNITS: Unit[] = PHASES.flatMap((p) => p.units);
     if (stop.kind !== "lesson") return;
     const after = order[k + 1], nextBuilt = order.slice(k + 1).find((o) => o.stop.kind === "lesson");
     let body: string;
-    if (!after) body = "That's the end of the interactive course so far. New lessons are added all the time.";
-    else if (after.stop.kind === "lesson") body = after.u === u ? `Next: **${after.stop.lesson.title}**.` : `That's the last lesson in *${u.title}*. Next unit: **${after.u.title}**, starting with ${after.stop.lesson.title}.`;
-    else body = `Next in the course: **${after.stop.title}**. Its interactive lesson isn't built yet${after.stop.notes ? ", but the written notes are ready" : ""}.${nextBuilt && nextBuilt.stop.kind === "lesson" ? ` The next interactive lesson is ${nextBuilt.stop.lesson.title}.` : ""}`;
+    if (!after) body = "Ini adalah akhir dari kursus interaktif saat ini. Pelajaran baru akan terus ditambahkan.";
+    else if (after.stop.kind === "lesson") body = after.u === u ? `Berikutnya: **${after.stop.lesson.title}**.` : `Ini pelajaran terakhir di *${u.title}*. Unit berikutnya: **${after.u.title}**, dimulai dengan ${after.stop.lesson.title}.`;
+    else body = `Berikutnya dalam kursus: **${after.stop.title}**. Pelajaran interaktifnya belum tersedia${after.stop.written ? ", namun catatan tertulisnya sudah siap" : ", namun panduan belajarnya sudah siap"}.${nextBuilt && nextBuilt.stop.kind === "lesson" ? ` Pelajaran interaktif berikutnya adalah ${nextBuilt.stop.lesson.title}.` : ""}`;
     stop.lesson.cards = [...stop.lesson.cards.filter((c) => c.type !== "continue"), { type: "continue", body }];
   });
 }
@@ -86,26 +91,26 @@ export const findLesson = (id: string) => LESSONS.find((r) => r.lesson.id === id
 export const nextLesson = (id: string) => { const r = findLesson(id); return r ? LESSONS[r.global + 1] ?? null : null; };
 
 export const CONCEPT_NAMES: Record<string, string> = {
-  counting: "Digits and counting", "place-value": "Place value", compare: "Comparing numbers", rounding: "Rounding",
-  "number-line": "The number line", "even-odd": "Even and odd", sequences: "Patterns and sequences",
-  addition: "Addition", subtraction: "Subtraction", "times-tables": "Times tables", multiplication: "Multiplication",
-  division: "Division", "order-of-operations": "Order of operations", fractions: "Fractions",
-  "equivalent-fractions": "Equivalent fractions", "compare-fractions": "Comparing fractions",
-  "fraction-of-amount": "Fractions of amounts", decimals: "Decimals", percentages: "Percentages",
-  factors: "Factors and multiples", primes: "Prime numbers", "hcf-lcm": "HCF and LCM", reasoning: "Proof and reasoning",
-  expressions: "Variables and expressions", equations: "Solving equations",
-  integers: "Negative numbers", "integer-add": "Adding and subtracting negatives", "integer-multiply": "Multiplying and dividing negatives",
-  powers: "Powers", roots: "Square and cube roots", "index-laws": "Laws of exponents", "standard-form": "Standard form",
-  ratio: "Ratio", proportion: "Proportion and rates", "percent-change": "Percentage change", speed: "Speed, distance and time",
-  "like-terms": "Like terms", brackets: "Expanding brackets", inequalities: "Inequalities",
-  coordinates: "Coordinates", gradient: "Gradient", "straight-lines": "Straight-line graphs",
-  units: "Units and conversions", area: "Area", circles: "Circles", volume: "Volume",
-  simultaneous: "Simultaneous equations", factorising: "Factorising", quadratics: "Quadratics",
-  angles: "Angle facts", "parallel-lines": "Angles in parallel lines", triangles: "Angles in triangles", polygons: "Angles in polygons",
-  pythagoras: "Pythagoras' theorem", polynomials: "Polynomials", surds: "Surds", transformations: "Transformations", vectors: "Vectors", series: "Series and sums", complex: "Complex numbers", "trig-graphs": "Trig functions and graphs", "trig-identities": "Trig identities", polar: "Polar coordinates", "vectors-3d": "Vectors in 3D", matrices: "Matrices", conics: "Conic sections", parametric: "Parametric equations", statistics: "Statistics", probability: "Probability",
-  "trig-ratios": "Sin, cos and tan", "trig-sides": "Finding sides with trigonometry", "trig-angles": "Finding angles with trigonometry", "exact-trig": "Exact trig values",
-  functions: "Function notation", "inverse-functions": "Inverse functions", "composite-functions": "Composite functions", "function-graphs": "Shapes of graphs",
-  exponentials: "Exponential growth and decay", logarithms: "Logarithms", "log-laws": "Laws of logarithms",
+  counting: "Angka dan berhitung", "place-value": "Nilai tempat", compare: "Membandingkan bilangan", rounding: "Pembulatan",
+  "number-line": "Garis bilangan", "even-odd": "Genap dan ganjil", sequences: "Pola dan barisan",
+  addition: "Penjumlahan", subtraction: "Pengurangan", "times-tables": "Tabel perkalian", multiplication: "Perkalian",
+  division: "Pembagian", "order-of-operations": "Urutan operasi", fractions: "Pecahan",
+  "equivalent-fractions": "Pecahan senilai", "compare-fractions": "Membandingkan pecahan",
+  "fraction-of-amount": "Pecahan dari suatu jumlah", decimals: "Desimal", percentages: "Persentase",
+  factors: "Faktor dan kelipatan", primes: "Bilangan prima", "hcf-lcm": "FPB dan KPK", reasoning: "Pembuktian dan penalaran",
+  expressions: "Variabel dan ekspresi", equations: "Menyelesaikan persamaan",
+  integers: "Bilangan negatif", "integer-add": "Penjumlahan & pengurangan negatif", "integer-multiply": "Perkalian & pembagian negatif",
+  powers: "Pangkat", roots: "Akar kuadrat dan kubik", "index-laws": "Sifat-sifat eksponen", "standard-form": "Notasi ilmiah",
+  ratio: "Rasio", proportion: "Proporsi dan laju", "percent-change": "Perubahan persentase", speed: "Kecepatan, jarak, dan waktu",
+  "like-terms": "Suku sejenis", brackets: "Menguraikan tanda kurung", inequalities: "Pertidaksamaan",
+  coordinates: "Koordinat", gradient: "Gradien", "straight-lines": "Grafik garis lurus",
+  units: "Satuan dan konversi", area: "Luas", circles: "Lingkaran", volume: "Volume",
+  simultaneous: "Sistem persamaan linear", factorising: "Pemfaktoran", quadratics: "Persamaan kuadrat",
+  angles: "Sifat-sifat sudut", "parallel-lines": "Sudut pada garis sejajar", triangles: "Sudut pada segitiga", polygons: "Sudut pada poligon",
+  pythagoras: "Teorema Pythagoras", polynomials: "Polinomial", surds: "Bentuk akar", transformations: "Transformasi", vectors: "Vektor", series: "Deret dan penjumlahan", complex: "Bilangan kompleks", "trig-graphs": "Fungsi & grafik trigonometri", "trig-identities": "Identitas trigonometri", polar: "Koordinat kutub", "vectors-3d": "Vektor 3D", matrices: "Matriks", conics: "Irisan kerucut", parametric: "Persamaan parametrik", statistics: "Statistika", probability: "Peluang",
+  "trig-ratios": "Sin, cos, dan tan", "trig-sides": "Mencari sisi dengan trigonometri", "trig-angles": "Mencari sudut dengan trigonometri", "exact-trig": "Nilai eksak trigonometri",
+  functions: "Notasi fungsi", "inverse-functions": "Fungsi invers", "composite-functions": "Fungsi komposisi", "function-graphs": "Bentuk grafik",
+  exponentials: "Pertumbuhan & peluruhan eksponensial", logarithms: "Logaritma", "log-laws": "Sifat-sifat logaritma",
 };
 export const conceptName = (id: string) => CONCEPT_NAMES[id] ?? id.replace(/-/g, " ");
 

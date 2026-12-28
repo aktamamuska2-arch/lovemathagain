@@ -6,7 +6,7 @@ import { lessonHref, unitHref, phaseHref } from "@/lib/plan";
 export default function Sidebar({ phaseSlug, unitSlug, lessonSlug }: { phaseSlug: string; unitSlug?: string; lessonSlug?: string }) {
   const p = curriculum.phases.find((x) => x.slug === phaseSlug)!;
   return (
-    <aside className="card side" aria-label="Lessons in this phase">
+    <aside className="card side" aria-label="Pelajaran di tahap ini">
       <h4><Link href={phaseHref(p)} style={{ color: "inherit", textDecoration: "none" }}>{p.name}</Link></h4>
       {p.units.map((u) => (
         <details key={u.slug} open={u.slug === unitSlug || !unitSlug}>
@@ -23,12 +23,12 @@ export default function Sidebar({ phaseSlug, unitSlug, lessonSlug }: { phaseSlug
                 </li>
               );
             })}
-            <li><Link href={unitHref(p, u)} aria-current={u.slug === unitSlug && !lessonSlug ? "page" : undefined}>Unit practice</Link></li>
+            <li><Link href={unitHref(p, u)} aria-current={u.slug === unitSlug && !lessonSlug ? "page" : undefined}>Latihan unit</Link></li>
           </ul>
         </details>
       ))}
       <p className="muted small" style={{ margin: "10px 4px 0" }}>
-        <Link href="/notes/">All phases</Link>
+        <Link href="/notes/">Semua tahap</Link>
       </p>
     </aside>
   );

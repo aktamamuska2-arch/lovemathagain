@@ -21,8 +21,8 @@ export function Fibonacci() {
         })}
       </div>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">Golden ratio: <span className="font-semibold text-ink">{phi.toFixed(4)}</span></p>
-        <button className="btn-primary h-10 px-4" onClick={() => setK(Math.min(14, k + 1))} disabled={k >= 14}>Next ratio</button>
+        <p className="text-sm text-muted">Rasio emas: <span className="font-semibold text-ink">{phi.toFixed(4)}</span></p>
+        <button className="btn-primary h-10 px-4" onClick={() => setK(Math.min(14, k + 1))} disabled={k >= 14}>Rasio berikutnya</button>
       </div>
     </div>
   );
@@ -39,8 +39,8 @@ export function Halves() {
         ))}
       </div>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm">After {n} step{n > 1 ? "s" : ""}: <span className="font-semibold tabular-nums">{n < 10 ? <RichInline text={`$${2 ** n - 1}/${2 ** n}$`} /> : total.toFixed(6)}</span> of the way</p>
-        <button className="btn-primary h-10 px-4" onClick={() => setN(Math.min(14, n + 1))} disabled={n >= 14}>Add the next half</button>
+        <p className="text-sm">Setelah {n} langkah: <span className="font-semibold tabular-nums">{n < 10 ? <RichInline text={`$${2 ** n - 1}/${2 ** n}$`} /> : total.toFixed(6)}</span> dari jarak</p>
+        <button className="btn-primary h-10 px-4" onClick={() => setN(Math.min(14, n + 1))} disabled={n >= 14}>Tambah setengah berikutnya</button>
       </div>
     </div>
   );
@@ -48,21 +48,21 @@ export function Halves() {
 
 export function Compound() {
   const [rate, setRate] = useState(10), [years, setYears] = useState(10);
-  const start = 1000; const vals = Array.from({ length: years + 1 }, (_, y) => start * (1 + rate / 100) ** y);
+  const start = 1000000; const vals = Array.from({ length: years + 1 }, (_, y) => start * (1 + rate / 100) ** y);
   const simple = start * (1 + (rate / 100) * years); const max = vals[years];
-  const fmt = (x: number) => "GH₵ " + Math.round(x).toLocaleString("en-GB").replace(/,/g, " ");
+  const fmt = (x: number) => "Rp " + Math.round(x).toLocaleString("id-ID");
   return (
     <div className="space-y-4">
       <div className="flex items-end gap-1 h-40">
         {vals.map((v, y) => (
-          <div key={y} className="flex-1 rounded-t-md bg-ok transition-[height] duration-300" style={{ height: `${(v / max) * 100}%` }} title={`Year ${y}: ${fmt(v)}`} />
+          <div key={y} className="flex-1 rounded-t-md bg-ok transition-[height] duration-300" style={{ height: `${(v / max) * 100}%` }} title={`Tahun ${y}: ${fmt(v)}`} />
         ))}
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <label className="text-sm text-muted">Rate: <b className="text-ink">{rate}% a year</b><input type="range" min={1} max={30} value={rate} onChange={(e) => setRate(+e.target.value)} className="w-full accent-[var(--color-ok)]" /></label>
-        <label className="text-sm text-muted">Years: <b className="text-ink">{years}</b><input type="range" min={1} max={40} value={years} onChange={(e) => setYears(+e.target.value)} className="w-full accent-[var(--color-ok)]" /></label>
+        <label className="text-sm text-muted">Bunga: <b className="text-ink">{rate}% per tahun</b><input type="range" min={1} max={30} value={rate} onChange={(e) => setRate(+e.target.value)} className="w-full accent-[var(--color-ok)]" /></label>
+        <label className="text-sm text-muted">Tahun: <b className="text-ink">{years}</b><input type="range" min={1} max={40} value={years} onChange={(e) => setYears(+e.target.value)} className="w-full accent-[var(--color-ok)]" /></label>
       </div>
-      <p className="text-[15px]">GH₵ 1 000 becomes <b>{fmt(max)}</b> with compound interest, compared with {fmt(simple)} if interest were only paid on the original amount.</p>
+      <p className="text-[15px]">Rp 1.000.000 menjadi <b>{fmt(max)}</b> dengan bunga majemuk, dibandingkan {fmt(simple)} jika bunga hanya dihitung dari modal awal.</p>
     </div>
   );
 }
