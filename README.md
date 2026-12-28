@@ -1,124 +1,105 @@
 # Love Math Again
 
-A free, interactive way to learn mathematics from counting to calculus, one short lesson at a time. Think Duolingo's habit loop, Brilliant's interactivity and Khan Academy's structure, aimed at adults who want to learn maths for the joy of it.
+Aplikasi belajar matematika interaktif dari berhitung dasar hingga Kalkulus II, satu pelajaran singkat setiap hari. Menggabungkan ritme kebiasaan ala Duolingo, eksplorasi visual ala Brilliant, dan struktur kurikulum ala Khan Academy.
 
-**Live site:** https://donkorbn.github.io/lovemathagain/
+## Fitur Utama
 
-## What's in it
+- **Lesson player interaktif (`LessonPlayer`).** Satu kartu per layar mengikuti alur: *Temukan → Pahami → Visualisasikan → Contoh soal → Latihan → Terapkan → Berikutnya*.
+  - Dilengkapi tombol **Mundur** dan **Lanjut** di bilah bawah agar kamu bebas kembali membaca materi sebelumnya tanpa menghitung ulang soal atau menambah XP ganda.
+  - Soal yang dijawab salah muncul kembali di akhir pelajaran sebagai pengulangan otomatis, lengkap dengan petunjuk dan penjelasan spesifik atas kesalahan umum.
+- **Navigasi bebas.** Seluruh tahap dan pelajaran yang tersedia dapat dijelajahi dan dipilih sesuai urutan yang kamu inginkan tanpa penguncian progres.
+- **Widget & 9 Lab Interaktif Kalkulus (SVG murni).**
+  - *Widget dasar:* garis bilangan yang bisa digeser, balok nilai tempat, array perkalian, bilah pecahan, timbangan persamaan, saringan bilangan prima, bidang koordinat interaktif, dan diagram geometri.
+  - *Kalkulus I (`CalcILabs.tsx`):* Penjelajah Fungsi & Limit (lubang, loncatan, asimtot, apit, `x → ∞`, `ε–δ`), Penjelajah Turunan (sekan → singgung, `f'`, `f''`, aproksimasi linear), Laboratorium Gerak (posisi, kecepatan, percepatan), dan Laboratorium Optimasi & Metode Newton.
+  - *Kalkulus II (`CalcIILabs.tsx`):* Penjelajah Integral & Akumulasi (jumlah Riemann & FTC), Penjelajah Teknik Integrasi (substitusi, parsial, substitusi trig, pecahan parsial, tak wajar), Benda Putar 3D (cakram, cincin, kulit tabung), Laboratorium Persamaan Diferensial (medan arah & metode Euler), dan Laboratorium Barisan & Deret (barisan, jumlah parsial, deret Taylor/Maclaurin).
+- **Latihan tak terbatas & terverifikasi.** 294 generator soal (termasuk 18 skill Kalkulus di `lib/course/calc-skills.ts`) menghasilkan soal acak beserta jawaban hasil komputasi sehingga selalu segar dan akurat.
+- **Penguasaan konsep & ulasan terjadwal.** Setiap konsep memiliki skor penguasaan (`localStorage`) dan antrean pengulangan berjarak di `/review/`. Konsep tanpa skill bertanda langsung (seperti `counting`) otomatis memakai skill dari pelajaran terkait melalui `skillsForConcept`.
+- **Kebiasaan belajar santai.** Target XP harian, rentetan hari (*streak*), ringkasan progres, cerita visual di `/discover`, glosarium di `/glossary`, catatan tertulis di `/notes`, dan rencana belajar 730 hari di `/plan`.
+- **Rendering & validasi KaTeX ketat.** `components/Rich.tsx` mendukung rumus matematika di dalam teks tebal/miring (`**$...$**`, `*$...$*`), menormalkan karakter spasi sempit Unicode sebelum dirender KaTeX, serta merender rumus pada judul kartu dan judul lab.
 
-- **Lesson player.** One card at a time: Discover → Understand → Visualise → Worked example → Practise → Apply → Continue. Instant feedback that explains the specific mistake ("looks like a carry got dropped"), hints, and missed questions come back at the end of the lesson.
-- **Interactive widgets.** Draggable number line, place-value blocks, multiplication arrays, fraction bars, an equation balance scale, a prime sieve, a coordinate grid (lines, parabolas, cubics, reciprocals, exponentials and logs, plus gradient/intercept sliders) and geometry diagrams (angles, parallel lines, triangles), all reusable from lesson data.
-- **Endless verified practice.** Practice questions are generated from random numbers and their answers are computed, so there's always fresh practice and no wrong answer keys.
-- **Mastery and spaced review.** Every skill has a mastery score. Finished skills come back for review on a widening schedule (1, 3, 7, 14, 30… days).
-- **A gentle daily habit.** Daily XP goal, streaks with streak freezes (a missed day uses one up instead of breaking the streak), no leaderboards and no punishment for breaks.
-- **Knowledge map.** All seven levels of mathematics, from foundations to research frontiers, with prerequisite links and six learning pathways.
-- **Discover.** Short visual stories: primes, the golden ratio, infinite sums, compound interest.
-- **Glossary.** Plain-English definitions linked to the lessons that teach them.
-- **Lesson notes and a 730-day plan.** The long-form written notes and a day-by-day study plan, at `/notes` and `/plan`.
+## Status Kurikulum (`content/curriculum.json`)
 
-### The path: the whole curriculum, 399 lessons
+Urutan kurikulum di `/learn` mencakup **10 fase, 57 unit (52 unit aktif), dan 399 pelajaran inti**. Saat ini sudah tersedia **368 pelajaran interaktif** (termasuk pelajaran bonus/pengayaan):
 
-`/learn` follows the full curriculum in `content/curriculum.json`: 10 phases, 57 units, 399 lessons, from counting to university maths for physics. Every lesson is on the path in order. **288 are interactive so far**; the rest show as locked, with a link to the written notes where those exist, and unlock as they're built.
+| Fase | Pelajaran Interaktif | Status Bahasa |
+|---|---|---|
+| 1. Number foundations | ✅ 43 interaktif (42 inti + 1 bonus) | Inggris (bawaan hulu) |
+| 2. Fractions, decimals & integers | ✅ 57 interaktif (56 inti + 1 bonus) | Inggris (bawaan hulu) |
+| 3. Algebra I | ✅ 57 interaktif (57 inti) | Inggris (bawaan hulu) |
+| 4. Geometry | ✅ 41 interaktif (39 inti + 2 bonus) | Inggris (bawaan hulu) |
+| 5. Algebra II & functions | ✅ 33 interaktif (33 inti) | Inggris (bawaan hulu) |
+| 6. Trigonometry | ✅ 26 interaktif (26 inti) | Inggris (bawaan hulu) |
+| 7. Vectors, matrices & precalculus | ✅ 31 interaktif (31 inti) | Inggris (bawaan hulu) |
+| 8. Kalkulus I: limit & turunan | ✅ 38 interaktif (35 inti + 3 pengayaan) | **Bahasa Indonesia** |
+| 9. Kalkulus II: integral & deret | ✅ 42 interaktif (38 inti + 4 pengayaan) | **Bahasa Indonesia** |
+| 10. University maths for physics | 0 dari 42 inti | Belum dibangun |
 
-| Phase | Interactive so far |
+Seluruh pelajaran trigonometri pada Kalkulus I & II menggunakan satuan **radian**. Pelajaran pengayaan Kalkulus mencakup definisi `ε–δ`, IVT/MVT/Rolle, ketaksamaan turunan, jumlah Darboux, rumus reduksi, konvergensi mutlak vs bersyarat, dan batas galat sisa Taylor.
+
+> **Catatan bahasa:** Antarmuka aplikasi, navigasi, `LessonPlayer`, 9 lab Kalkulus, 18 generator soal Kalkulus, serta seluruh Fase 8–9 sudah berbahasa Indonesia. Konten hulu bawaan Fase 1–7, `content/curriculum.json`, dan catatan tertulis di `content/lessons/` masih berbahasa Inggris.
+
+### Catatan Tertulis (`/notes`)
+
+| Fase | Status |
 |---|---|
-| 1. Number foundations | ✅ all 42 (plus a bonus proof lesson) |
-| 2. Fractions, decimals & integers | ✅ all 56 |
-| 3. Algebra I | ✅ all 57 |
-| 4. Geometry | ✅ all 39 |
-| 5. Algebra II & functions | ✅ all 33 |
-| 6. Trigonometry | ✅ all 26 |
-| 7. Vectors, matrices & precalculus | ✅ all 31 |
-| 8–10. Calculus I and II, university maths for physics | 0 of 115 |
+| 1. Number foundations | ✅ 42 berkas Markdown di `content/lessons/01-number-foundations/` |
+| 2. Fractions, decimals & integers | ✅ 56 berkas Markdown di `content/lessons/02-fractions-decimals-integers/` |
+| 3–10. Algebra → university physics maths | Belum ditulis lengkap (menggunakan kerangka/panduan kurikulum) |
 
-Interactive lessons are written in `content/course/*.ts` and placed into the curriculum by `content/course/placement.ts`. Each lesson's closing card is generated from the real course order, so it always names what actually comes next.
-
-### Written notes (`/notes`)
-
-Long-form lessons in the style of a textbook: the idea, worked examples, 10 practice questions with hidden answers, a practice set per unit and a checkpoint test per phase.
-
-| Phase | Status |
-|---|---|
-| 1. Number foundations | ✅ 42 lessons, 6 unit sets, checkpoint |
-| 2. Fractions, decimals & integers | ✅ 49 lessons, 7 unit sets, checkpoint |
-| 3–10. Algebra → university physics maths | outlined, being written |
-
-## Running it
+## Menjalankan Proyek
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
-npm run check        # verifies every answer in the notes and the course
-npm run build        # static site in out/
+npm run dev          # server pengembangan di http://localhost:3000
+npm run check        # cek 426 jawaban aritmetika + semua soal & KaTeX ketat
+npm run check:course # jalankan validator kursus & generator saja
+npm run build        # ekspor rencana belajar + static build ke folder out/
+npm start            # sajikan hasil build statis dari folder out/
 ```
 
-Next.js (static export), React, Tailwind CSS v4, KaTeX.
+**Tech stack:** Next.js (App Router, `output: "export"`), React, TypeScript, Tailwind CSS v4, KaTeX.
 
-## How the content works
+## Struktur Proyek
 
-Lessons are data, not components. A lesson is a list of cards in `content/course/*.ts`:
-
-```ts
-{
-  id: "rounding", title: "Rounding", blurb: "Make numbers simpler without losing their size.",
-  concepts: ["rounding"], skills: ["round"],
-  cards: [
-    { type: "discover", title: "About how many?", body: "A stadium reports $39\\,520$ fans…" },
-    { type: "explore", title: "Find the halfway point", body: "…", widget: { kind: "numberline", min: 200, max: 300, step: 10, interactive: true } },
-    { type: "question", q: { kind: "numeric", prompt: "Round $2\\,961$ to the nearest 100.", answer: 3000,
-        mistakes: [{ value: 2900, why: "The decider is 6, so round up." }], explain: "…" } },
-    { type: "practice", skill: "round", count: 3, level: 2 },
-  ],
-}
+```text
+app/(app)/          dashboard, jalur belajar, eksplorasi, discover, glosarium, profil, catatan, rencana
+app/lesson/[id]/    player pelajaran layar penuh
+app/review/         sesi ulasan terjadwal
+app/practice/       latihan fokus per konsep (89 konsep, semua terpetakan di generateStaticParams)
+components/         LessonPlayer, Rich, Dashboard, widgets, AppNav
+components/calculus/ CalcLab, CalcILabs, CalcIILabs
+content/course/     modul & pelajaran interaktif (01–18, p1–p9, pengayaan), placement.ts, map.ts
+content/lessons/    catatan tertulis panjang (Markdown)
+lib/course/         tipe data, status progres, skills.ts (276 non-calc), calc-skills.ts (18 calc)
+lib/progress.ts     XP, streak, penguasaan konsep, jadwal ulasan (localStorage)
+lib/sync.ts         sinkronisasi Supabase opsional
+scripts/            check-answers.mjs, check-course.ts, export-plan.mjs
 ```
 
-- **Question kinds:** `mcq`, `numeric`, `fill`, `order`, `match`, `place` (number line), `build` (blocks), `shade` (fraction bar). Wrong options and common wrong numbers carry a `why` that names the misconception.
-- **Skills** (`lib/course/skills.ts`) generate practice and review questions with computed answers.
-- **`npm run check`** runs every generator thousands of times and validates every hand-written question: exactly one correct option, no "mistake" equal to the answer, balanced maths markup, known skills and concepts.
+## Format Konten & Validasi
 
-```
-app/(app)/          dashboard, path, explore, discover, glossary, profile, notes, plan
-app/lesson/[id]/    full-screen lesson player
-app/review/         spaced-review session
-app/practice/       extra practice for one skill
-components/         LessonPlayer, widgets, navigation
-content/course/     modules and lessons, plus the knowledge map
-content/lessons/    long-form notes (Markdown)
-lib/progress.ts     XP, streaks, mastery, review schedule
-lib/sync.ts         optional Supabase sync
-```
+Pelajaran disimpan sebagai data terpisah dari komponen renderer di `content/course/*.ts`:
 
-## SEO
+- **Jenis soal:** `mcq`, `numeric`, `fill`, `order`, `match`, `place` (garis bilangan), `build` (balok), `shade` (bilah pecahan).
+- **Pemetaan skill latihan (`skillsForConcept`):** Mencari skill yang bertanda langsung `s.concept === concept`. Jika tidak ada (seperti `counting`), otomatis mengambil skill dari pelajaran yang mengajarkan konsep tersebut agar rute `/practice/[concept]/` selalu valid saat *static export*.
+- **`npm run check`:** Memverifikasi **426 jawaban aritmetika**, **174 soal tertulis**, serta **352.800 soal hasil generator** (termasuk validasi KaTeX ketat, keseimbangan `$`, deteksi `${}` literal, dan kecocokan opsi jawaban).
 
-Every public page is static HTML with its own title, description, canonical URL and Open Graph image.
+## Sinkronisasi Akun & Deploy (Opsional)
 
-- **Module pages** (`/learn/numbers/`) and **lesson articles** (`/learn/numbers/place-value/`) carry the full lesson text, worked examples and practice questions with hidden answers, plus `Course`, `LearningResource` and `BreadcrumbList` structured data. The interactive player (`/lesson/…`) is `noindex` and points its canonical at the article.
-- **Glossary terms** each have a page (`/glossary/denominator/`) with `DefinedTerm` data. **Discover** stories are `Article`s.
-- `sitemap.xml` and `robots.txt` are generated at build. Personal pages (review, practice, profile) and notes not written yet are `noindex`, so only real content gets indexed.
-- Set `NEXT_PUBLIC_SITE_URL` if you deploy to a custom domain.
+Secara bawaan, progres disimpan lokal di browser (`localStorage`). Jika ingin sinkronisasi lintas perangkat:
 
-## Accounts (optional)
+1. Buat proyek Supabase dan jalankan `supabase/schema.sql`.
+2. Atur variabel lingkungan `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` saat build.
+3. Tambahkan URL situs ke daftar redirect URL yang diizinkan di Supabase.
 
-Progress is saved in the browser. To let learners sign in and sync across devices:
+Proyek dikonfigurasi untuk *static export* (`out/`) dan siap dideploy ke GitHub Pages (melalui `.github/workflows/deploy.yml`) maupun Vercel (biarkan `NEXT_PUBLIC_BASE_PATH` kosong jika tidak memakai subpath).
 
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor.
-2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for the build (as repository variables for GitHub Pages, or environment variables on Vercel).
-3. Add your site URL to Supabase's allowed redirect URLs.
+## Rencana Pengembangan Berikutnya
 
-Sign-in uses email magic links. Each learner's row is protected by row-level security.
+- Menerjemahkan Fase 1–7 dan `content/curriculum.json` ke Bahasa Indonesia agar 100% seragam.
+- Membangun Fase 10 (*University maths for physics*, 42 pelajaran inti) serta catatan tertulis lengkap untuk Fase 3–10.
+- Memecah `lib/course/skills.ts` per domain agar lebih mudah dirawat dan menambahkan pemeriksaan otomatis duplikasi ID pelajaran di `scripts/check-course.ts`.
 
-## Deploying
+## Lisensi
 
-Pushes to `main` build and deploy to GitHub Pages via `.github/workflows/deploy.yml`. Turn it on once in **Settings → Pages → Source: GitHub Actions**. It also deploys to Vercel unchanged; leave `NEXT_PUBLIC_BASE_PATH` unset there.
-
-## What's next
-
-An AI tutor grounded in the current lesson, a content studio for writing lessons without code, and the next modules: sequences and series, vectors, and an introduction to calculus.
-
-## Contributing
-
-New lessons, better explanations and corrections are all welcome. Run `npm run check` before opening a pull request.
-
-## Licence
-
-Apache 2.0. See [LICENSE](LICENSE).
+Apache 2.0. Lihat [LICENSE](LICENSE).
