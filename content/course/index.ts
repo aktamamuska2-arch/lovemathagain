@@ -121,7 +121,11 @@ export const CONCEPT_NAMES: Record<string, string> = {
 export const conceptName = (id: string) => CONCEPT_NAMES[id] ?? id.replace(/-/g, " ");
 
 /** Skills that can generate review questions for a concept. */
-export const skillsForConcept = (concept: string) => Object.values(SKILLS).filter((s) => s.concept === concept).map((s) => s.id);
+export const skillsForConcept = (concept: string) => {
+  const direct = Object.values(SKILLS).filter((s) => s.concept === concept).map((s) => s.id);
+  if (direct.length) return direct;
+  return [...new Set(LESSONS.filter((r) => r.lesson.concepts.includes(concept)).flatMap((r) => r.lesson.skills))].filter((id) => id in SKILLS);
+};
 /** The lesson that teaches a concept first. */
 export const lessonForConcept = (concept: string) => LESSONS.find((r) => r.lesson.concepts.includes(concept)) ?? null;
 

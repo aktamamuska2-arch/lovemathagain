@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { LESSONS, PHASES, conceptName, playHref } from "@/content/course";
+import { LESSONS, PHASES, conceptName, playHref, skillsForConcept } from "@/content/course";
 import { currentLesson, lessonsDone } from "@/lib/course/status";
 import { dueConcepts, isMastered, lastNDays, todayXp, useHydrated, useProgress } from "@/lib/progress";
 import { DISCOVERIES } from "@/content/discover";
@@ -56,7 +56,7 @@ export default function Dashboard() {
   const firstVisit = !ready || p.answered === 0;
   const resuming = ready && cur && p.resume?.lesson === cur.lesson.id;
   const revisit = Object.entries(p.concepts)
-    .filter(([, c]) => c.attempts >= 2 && c.score < 0.6)
+    .filter(([id, c]) => c.attempts >= 2 && c.score < 0.6 && skillsForConcept(id).length > 0)
     .sort((a, b) => a[1].score - b[1].score)
     .slice(0, 2)
     .map(([id]) => id);
